@@ -1,4 +1,9 @@
-// Cena de pré-carregamento: spritesheets, tiles, áudio e animações
+/*
+ * CENA: PreloadScene
+ * Carrega spritesheets, tiles e áudio, aplica o filtro nearest (pixel-art),
+ * cria as animações partilhadas e passa para o MenuScene.
+ */
+
 const SPRITESHEETS = ['socorrista', 'drone', 'fogo', 'vitima', 'tiles_n1', 'tiles_n2'];
 const SONS = ['resgate', 'extintor', 'dano', 'nivel', 'vitoria', 'derrota', 'ambiente'];
 

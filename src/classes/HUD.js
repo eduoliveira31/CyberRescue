@@ -1,12 +1,21 @@
-// Interface fixa no topo do ecrã
+/*
+ * CLASSE: HUD
+ * Interface durante o jogo: barra superior (saúde, oxigénio, vítimas, pontos,
+ * local, estado do drone, som), barra inferior de atalhos e o minimapa/radar
+ * com a telemetria partilhada pelo drone. Fica acima do nevoeiro (depth >= 100).
+ */
+
 const COR_ESTADO = {
   PATROL: '#4fd1c5',
   EXTINGUISH: '#ed8936',
   ASSIST: '#b794f4'
 };
 
-// Minimapa: 6 px por tile, canto inferior direito
-const MM_ESCALA = 6;
+// === PARÂMETROS CONFIGURÁVEIS ===
+const MM_ESCALA = 6; // minimapa: píxeis por tile (canto inferior direito)
+const SAUDE_CRITICA = 0.3; // abaixo desta fração a barra pulsa e surge o aviso
+// === FIM DOS PARÂMETROS ===
+
 
 export default class HUD {
   constructor(scene, nivel, tamTile) {
@@ -19,7 +28,7 @@ export default class HUD {
     fundo.fillStyle(0x07121a, 0.88).fillRect(0, 0, 800, 44);
     fundo.lineStyle(2, 0x4fd1c5, 0.9).lineBetween(0, 44, 800, 44);
     fundo.lineStyle(1, 0x4fd1c5, 0.3);
-    [176, 268, 372, 528, 672].forEach((x) => fundo.lineBetween(x, 6, x, 38));
+    [176, 268, 372, 560, 678].forEach((x) => fundo.lineBetween(x, 6, x, 38));
 
     // Bloco 1: saúde (barra com gradiente) e oxigénio
     scene.add.text(10, 3, 'SAÚDE', rot).setDepth(101);
@@ -37,12 +46,12 @@ export default class HUD {
 
     // Bloco 4: local / nível
     scene.add.text(382, 3, 'LOCAL', rot).setDepth(101);
-    this.textoNivel = scene.add.text(382, 19, '', { ...val, fontSize: '12px', color: '#faf089' }).setDepth(101);
+    this.textoNivel = scene.add.text(382, 19, '', { ...val, fontSize: '10px', color: '#faf089' }).setDepth(101);
 
     // Bloco 5: badge do estado do drone
-    scene.add.text(538, 3, 'DRONE', rot).setDepth(101);
+    scene.add.text(570, 3, 'DRONE', rot).setDepth(101);
     this.badge = scene.add.graphics().setDepth(101);
-    this.textoDrone = scene.add.text(600, 25, '', { ...val, fontSize: '13px', color: '#07121a' })
+    this.textoDrone = scene.add.text(622, 25, '', { ...val, fontSize: '12px', color: '#07121a' })
       .setOrigin(0.5).setDepth(102);
     this.estadoAnterior = null;
     // Aviso discreto de saúde crítica
@@ -52,7 +61,7 @@ export default class HUD {
     }).setOrigin(0.5).setDepth(101).setVisible(false);
 
     // Botão de som (clicável ou tecla M)
-    this.textoSom = scene.add.text(736, 22, '', { ...val, fontSize: '13px' })
+    this.textoSom = scene.add.text(740, 22, '', { ...val, fontSize: '13px' })
       .setOrigin(0.5).setDepth(101).setInteractive({ useHandCursor: true });
     this.textoSom.on('pointerdown', () => this.alternarSom());
     scene.input.keyboard.on('keydown-M', () => this.alternarSom());
@@ -88,7 +97,7 @@ export default class HUD {
     this.barras.lineStyle(1, 0x4fd1c5, 0.5).strokeRect(x, y, l, a);
   }
 
-  // Radar com a telemetria partilhada pelo drone (sempre acima do nevoeiro)
+  // MINIMAPA: radar com a telemetria partilhada pelo drone (sempre acima do nevoeiro)
   criarMinimapa(scene, nivel, tamTile) {
     this.mmMapa = nivel.mapa;
     this.mmTile = tamTile;
@@ -105,6 +114,7 @@ export default class HUD {
     }).setDepth(110);
   }
 
+  // Cada frame: marca tiles descobertos, as deteções do drone e redesenha
   // Atualiza descobertas, deteções do drone e redesenha o minimapa
   atualizarMinimapa(tempo, jogador, drone, vitimas, fogos, raioJogador, raioDrone) {
     const T = this.mmTile;
@@ -168,7 +178,7 @@ export default class HUD {
       Phaser.Display.Color.ValueToColor(de), Phaser.Display.Color.ValueToColor(para), 100, t * 100);
     if (!this.barras || !this.textoVitimas || !this.textoPontos || !this.textoNivel || !this.textoDrone) return;
     this.barras.clear();
-    const critico = f < 0.3;
+    const critico = f < SAUDE_CRITICA;
     const pulso = 0.5 + 0.5 * Math.sin(this.cena.time.now / 120);
     const corBarra = critico
       ? Phaser.Display.Color.GetColor(150 + 105 * pulso, 20, 20) // pulsa a vermelho
@@ -185,7 +195,7 @@ export default class HUD {
     if (estadoDrone !== this.estadoAnterior) {
       this.estadoAnterior = estadoDrone;
       const cor = Phaser.Display.Color.HexStringToColor(COR_ESTADO[estadoDrone] || '#ffffff').color;
-      this.badge.clear().fillStyle(cor, 1).fillRoundedRect(538, 15, 124, 20, 5);
+      this.badge.clear().fillStyle(cor, 1).fillRoundedRect(570, 15, 104, 20, 5);
       this.textoDrone.setText(`[${estadoDrone}]`);
     }
   }

@@ -1,4 +1,11 @@
-// Cena principal do jogo: constrói o nível atual a partir dos dados da grelha
+/*
+ * CENA PRINCIPAL: GameScene
+ * Constrói o nível atual a partir da grelha de levels.js e coordena todas as
+ * entidades (Rescuer, SmartDrone, Victim, HazardFire), o nevoeiro (FogOfWar)
+ * e o HUD. Trata ainda do dano do fogo, da pontuação, da passagem entre os
+ * 2 níveis e do fim de jogo.
+ */
+
 import Rescuer from '../classes/Rescuer.js';
 import SmartDrone from '../classes/SmartDrone.js';
 import Victim from '../classes/Victim.js';
@@ -6,6 +13,15 @@ import HazardFire from '../classes/HazardFire.js';
 import HUD from '../classes/HUD.js';
 import FogOfWar from '../classes/FogOfWar.js';
 import { NIVEIS, TAM_TILE } from '../data/levels.js';
+
+// === PARÂMETROS CONFIGURÁVEIS ===
+// (O dano do fogo por contacto está em levels.js -> danoFogo; o intervalo entre
+//  danos está em Rescuer.js -> INVULNERAVEL_MS; os pontos por vítima em Victim.js
+//  e por fogo extinto em SmartDrone.js)
+const RAIO_CONTACTO_JOGADOR = 14; // "raio" do socorrista para colidir com o fogo (px)
+const DURACAO_AVISO_NIVEL = 2200; // tempo do aviso inicial do nível (ms)
+const ATRASO_MUDANCA_NIVEL = 2300; // espera antes de passar ao nível seguinte (ms)
+// === FIM DOS PARÂMETROS ===
 
 // Converte [coluna, linha] no centro do tile em píxeis
 const centro = ([c, l]) => ({ x: c * TAM_TILE + TAM_TILE / 2, y: l * TAM_TILE + TAM_TILE / 2 });
@@ -23,6 +39,7 @@ export default class GameScene extends Phaser.Scene {
     this.inicioMissao = dados && dados.inicioMissao ? dados.inicioMissao : Date.now();
   }
 
+  // Constrói o nível: mapa, paredes, entidades, nevoeiro e HUD (ordem = camadas)
   create() {
     this.nivel = NIVEIS[this.indiceNivel];
     this.terminado = false;
@@ -64,7 +81,7 @@ export default class GameScene extends Phaser.Scene {
     this.ambiente.play();
     this.events.once('shutdown', () => this.ambiente.stop());
 
-    this.mostrarAviso(`Nível ${this.nivel.id}: ${this.nivel.nome}`, 2200);
+    this.mostrarAviso(`Nível ${this.nivel.id}: ${this.nivel.nome}`, DURACAO_AVISO_NIVEL);
   }
 
   // Desenha o chão e as paredes do nível com os tiles pixel-art (32x32 ampliados para 40x40)
@@ -113,12 +130,14 @@ export default class GameScene extends Phaser.Scene {
     return aviso;
   }
 
+  // Ciclo principal (a cada frame): entradas -> drone -> nevoeiro -> resgates -> dano -> HUD
   update(tempo, delta) {
     if (this.terminado) return;
 
     this.jogador.atualizar(tempo, delta);
     this.drone.atualizar(tempo, delta, this.jogador, this.fogos);
 
+    // FUSÃO SENSORIAL: o que o socorrista vê = a sua visão + a telemetria do drone
     // Fusão sensorial: visão do socorrista + telemetria do drone
     this.nevoeiro.atualizar(this.jogador, this.drone);
 
@@ -139,7 +158,7 @@ export default class GameScene extends Phaser.Scene {
     // Dano ao tocar num foco de incêndio
     this.fogos.forEach((fogo) => {
       const dist = Phaser.Math.Distance.Between(this.jogador.x, this.jogador.y, fogo.x, fogo.y);
-      if (dist < 14 + fogo.raio) this.jogador.receberDano(fogo.dano, tempo);
+      if (dist < RAIO_CONTACTO_JOGADOR + fogo.raio) this.jogador.receberDano(fogo.dano, tempo);
     });
 
     this.hud.atualizar({
@@ -170,7 +189,7 @@ export default class GameScene extends Phaser.Scene {
     this.drone.body.setVelocity(0, 0);
     this.sound.play('nivel', { volume: 0.7 });
     this.mostrarAviso(`Setor Limpo!\nA avançar para o Nível ${this.nivel.id + 1}...`, 1800);
-    this.time.delayedCall(2300, () => {
+    this.time.delayedCall(ATRASO_MUDANCA_NIVEL, () => {
       this.scene.restart({
         nivel: this.nivel.id + 1,
         pontuacao: this.pontuacao,

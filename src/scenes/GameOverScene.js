@@ -1,4 +1,10 @@
-// Cena de fim de jogo: relatório de missão
+/*
+ * CENA: FIM DE JOGO (RELATÓRIO DE MISSÃO)
+ * Recebe da GameScene { vitoria, pontuacao, salvas, total, nivel, duracao }
+ * e apresenta as estatísticas. Permite recomeçar do Nível 1 (ENTER) ou
+ * voltar ao MenuScene.
+ */
+
 import { desenharFundo, painel, botao, FONTE } from '../ui.js';
 
 export default class GameOverScene extends Phaser.Scene {

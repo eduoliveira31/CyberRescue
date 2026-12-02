@@ -271,3 +271,30 @@ Adicionar partículas, feedback de dano, pontuação flutuante e alertas visuais
 - **Finalidade:** implementar os efeitos visuais e alertas.
 - **Resultado:** código verificado só quanto à sintaxe; por testar no browser.
 - **Decisões tomadas:** código revisto pelo autor; intensidades ajustáveis.
+
+## Sessão 11 — 2 de dezembro de 2026
+
+### Objetivo
+Acertar o layout do HUD, eliminar o erro de favicon e documentar o código para a defesa.
+
+### Atividades realizadas
+- `HUD.js`: coluna LOCAL mais larga com letra menor, bloco DRONE e separadores deslocados para o nome do nível não ficar cortado.
+- `index.html`: adicionado `<link rel="icon" href="data:,">`.
+- Cabeçalho explicativo em todos os ficheiros de `src/` e blocos "PARÂMETROS CONFIGURÁVEIS" com constantes nomeadas (velocidades, raios, pontos, dano, penumbra), sem alterar valores nem lógica.
+- Comentários didáticos da FSM do drone e da Fusão Sensorial.
+- `GUIA_DEFESA.md` local com tabela de consulta rápida, incluído no `.gitignore`.
+
+### Problemas
+- O `SoundManager.js` pedido não existe no projeto.
+
+### Soluções
+- Ficheiro não criado; o som está no `PreloadScene.js` e o guia regista isso.
+
+### Decisões
+- Valores mantidos exatamente iguais; só passaram a constantes.
+
+### Declaração de Utilização de IA
+- **Ferramenta usada:** Claude Code (modelo Sonnet 5.5).
+- **Finalidade:** ajuste de layout, documentação e organização de parâmetros.
+- **Resultado:** código com sintaxe verificada; comportamento por confirmar no browser.
+- **Decisões tomadas:** código revisto pelo autor.

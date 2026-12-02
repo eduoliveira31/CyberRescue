@@ -1,9 +1,18 @@
-// Ponto de entrada do jogo: configuração global do Phaser
+/*
+ * PONTO DE ENTRADA DO JOGO (Cyber-Rescue)
+ * Cria a instância do Phaser com a configuração global: resolução 800x600,
+ * Arcade Physics sem gravidade (vista de cima) e a ordem das cenas:
+ *   PreloadScene -> MenuScene -> GameScene -> GameOverScene.
+ * É carregado por index.html como módulo ES6 (type="module").
+ */
+
 import PreloadScene from './scenes/PreloadScene.js';
 import MenuScene from './scenes/MenuScene.js';
 import GameScene from './scenes/GameScene.js';
 import GameOverScene from './scenes/GameOverScene.js';
 
+// === PARÂMETROS CONFIGURÁVEIS ===
+// Resolução lógica do jogo (o mapa tem 20x15 tiles de 40 px = 800x600)
 const config = {
   type: Phaser.AUTO,
   width: 800,

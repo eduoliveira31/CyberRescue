@@ -1,10 +1,25 @@
-// Fusão Sensorial: nevoeiro de guerra com visão do socorrista e telemetria partilhada do drone
+/*
+ * CLASSE: FogOfWar
+ * Implementa o conceito de Fusão Sensorial: combina a visão do humano com a
+ * telemetria do drone para decidir que partes do mapa estão visíveis.
+ */
+
+// === PARÂMETROS CONFIGURÁVEIS ===
+const RAIO_SOCORRISTA = 110;    // visão direta do socorrista (px)
+const RAIO_DRONE = 160;         // telemetria partilhada pelo drone (px)
+const OPACIDADE_MEMORIA = 0.55; // penumbra nas zonas já visitadas (0 = transparente, 1 = preto)
+// === FIM DOS PARÂMETROS ===
+
+// FUSÃO SENSORIAL / FOG OF WAR: o socorrista só vê o que ele próprio vê
+// (raio curto) somado ao que o drone revela através da telemetria (raio maior).
+// Duas camadas: 1) nevoeiro permanente (preto) apagado nas zonas exploradas;
+// 2) penumbra de memória, limpa apenas onde se vê neste momento.
 export default class FogOfWar {
   constructor(scene, largura, altura, profundidade = 50) {
     this.scene = scene;
-    this.raioSocorrista = 110; // visão humana direta
-    this.raioDrone = 160;      // telemetria partilhada pelo drone
-    this.opacidadeMemoria = 0.55; // sombra nas áreas já visitadas
+    this.raioSocorrista = RAIO_SOCORRISTA; // visão humana direta
+    this.raioDrone = RAIO_DRONE;      // telemetria partilhada pelo drone
+    this.opacidadeMemoria = OPACIDADE_MEMORIA; // sombra nas áreas já visitadas
 
     this.criarTexturaLuz();
     // Imagens usadas só como "borracha" (nunca são adicionadas à cena).

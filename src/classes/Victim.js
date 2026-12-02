@@ -1,4 +1,15 @@
+/*
+ * CLASSE: Victim
+ * Pessoa a salvar. Fica parada a acenar; quando o socorrista está ao alcance
+ * mostra "[E] Resgatar" e, ao ser resgatada, devolve os pontos e dispara os
+ * efeitos visuais de resgate.
+ */
+
 import { explosao, textoFlutuante } from '../efeitos.js';
+
+// === PARÂMETROS CONFIGURÁVEIS ===
+const PONTOS_VITIMA = 100; // pontos atribuídos por cada vítima salva
+// === FIM DOS PARÂMETROS ===
 
 // Vítima a resgatar
 export default class Victim extends Phaser.GameObjects.Sprite {
@@ -8,7 +19,7 @@ export default class Victim extends Phaser.GameObjects.Sprite {
     scene.physics.add.existing(this, true);
     this.anims.play('vitima-acenar');
 
-    this.pontos = 100;
+    this.pontos = PONTOS_VITIMA;
     this.etiqueta = scene.add.text(x, y - 24, 'VÍTIMA [E]', {
       fontFamily: 'monospace', fontSize: '11px', color: '#faf089'
     }).setOrigin(0.5).setDepth(5);

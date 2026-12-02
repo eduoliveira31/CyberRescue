@@ -1,6 +1,17 @@
+/*
+ * CLASSE: HazardFire
+ * Foco de incêndio: fere o socorrista por contacto (dano definido no nível),
+ * emite fumo e faíscas e vai encolhendo à medida que o drone o apaga.
+ */
+
 import { particula } from '../efeitos.js';
 
-const ESCALA_BASE = 1.3;
+// === PARÂMETROS CONFIGURÁVEIS ===
+const ESCALA_BASE = 1.3;     // tamanho do sprite com o fogo na intensidade máxima
+const INTENSIDADE_MAX = 100; // intensidade inicial (chega a 0 quando é apagado)
+const RAIO_PERIGO = 20;      // raio de dano com intensidade máxima (px)
+// (O dano causado é definido por nível em levels.js -> danoFogo)
+// === FIM DOS PARÂMETROS ===
 
 // Foco de incêndio (chamas animadas) que fere o jogador e pode ser extinto pelo drone
 export default class HazardFire extends Phaser.GameObjects.Sprite {
@@ -11,7 +22,7 @@ export default class HazardFire extends Phaser.GameObjects.Sprite {
     this.setScale(ESCALA_BASE);
     this.anims.play('fogo-arder');
 
-    this.intensidade = 100; // chega a 0 quando o fogo é apagado
+    this.intensidade = INTENSIDADE_MAX; // chega a 0 quando o fogo é apagado
     this.dano = 10;
     this.acumulador = 0;
     this.etiqueta = scene.add.text(x, y - 32, 'FOGO', {
@@ -49,7 +60,7 @@ export default class HazardFire extends Phaser.GameObjects.Sprite {
 
   // Raio de perigo (em píxeis) que diminui à medida que o fogo é apagado
   get raio() {
-    return 20 * Math.max(0.2, this.intensidade / 100);
+    return RAIO_PERIGO * Math.max(0.2, this.intensidade / 100);
   }
 
   destroy(fromScene) {

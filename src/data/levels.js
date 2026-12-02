@@ -1,5 +1,17 @@
+/*
+ * DADOS: NÍVEIS DO JOGO
+ * Os 2 níveis inspirados em locais de Viana do Castelo (ESTG-IPVC e Praça da
+ * República). Para editar um nível basta alterar a matriz "mapa" e as listas
+ * de posições; a GameScene constrói tudo a partir destes dados.
+ */
+
+// === PARÂMETROS CONFIGURÁVEIS ===
 // Dados dos níveis (grelha 20x15, cada célula com 40x40 px = 800x600)
 // '#' = parede, '.' = chão. As posições de entidades são [coluna, linha].
+// Cada nível define: mapa (matriz de strings), jogador, drone, patrulha (pontos),
+// vitimas, fogos e danoFogo (dano por contacto; o intervalo entre danos é
+// INVULNERAVEL_MS em Rescuer.js).
+// === FIM DOS PARÂMETROS ===
 export const TAM_TILE = 40;
 
 export const NIVEIS = [

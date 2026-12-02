@@ -1,6 +1,23 @@
+/*
+ * CLASSE: Rescuer (jogador)
+ * Sprite controlado pelo teclado. Gere movimento normalizado (sem andar mais
+ * depressa na diagonal), animação de caminhada, oxigénio, saúde, dano com
+ * invulnerabilidade temporária e o resgate de vítimas (tecla E).
+ */
+
 import { efeitoDano, textoFlutuante } from '../efeitos.js';
 
-// Socorrista controlado pelo jogador (placeholder: quadrado azul)
+// === PARÂMETROS CONFIGURÁVEIS ===
+const SAUDE_MAX = 100;        // saúde inicial/máxima do socorrista
+const OXIGENIO_MAX = 100;     // oxigénio inicial/máximo
+const VELOCIDADE = 200;       // velocidade de movimento (px/s)
+const RAIO_RESGATE = 50;      // distância máxima para resgatar uma vítima (px)
+const INVULNERAVEL_MS = 700;  // intervalo mínimo entre danos (ms)
+const GASTO_OXIGENIO = 0.8;   // oxigénio perdido por segundo
+const DANO_SEM_OXIGENIO = 3;  // saúde perdida por segundo sem oxigénio
+// === FIM DOS PARÂMETROS ===
+
+// Socorrista controlado pelo jogador (teclas WASD/setas; E resgata; F chama o drone)
 export default class Rescuer extends Phaser.GameObjects.Sprite {
   constructor(scene, x, y) {
     super(scene, x, y, 'socorrista', 0);
@@ -9,10 +26,10 @@ export default class Rescuer extends Phaser.GameObjects.Sprite {
     this.body.setSize(22, 26, true); // caixa de colisão mais pequena que o sprite
     this.body.setCollideWorldBounds(true);
 
-    this.saude = 100;
-    this.oxigenio = 100;
-    this.velocidade = 200;
-    this.raioResgate = 50;
+    this.saude = SAUDE_MAX;
+    this.oxigenio = OXIGENIO_MAX;
+    this.velocidade = VELOCIDADE;
+    this.raioResgate = RAIO_RESGATE;
     this.pedidoAjuda = false; // marcado quando o jogador prime F
     this.invulneravelAte = 0;
 
@@ -57,8 +74,8 @@ export default class Rescuer extends Phaser.GameObjects.Sprite {
 
     // O oxigénio gasta-se devagar; sem oxigénio a saúde desce
     const segundos = delta / 1000;
-    this.oxigenio = Math.max(0, this.oxigenio - 0.8 * segundos);
-    if (this.oxigenio <= 0) this.saude = Math.max(0, this.saude - 3 * segundos);
+    this.oxigenio = Math.max(0, this.oxigenio - GASTO_OXIGENIO * segundos);
+    if (this.oxigenio <= 0) this.saude = Math.max(0, this.saude - DANO_SEM_OXIGENIO * segundos);
 
     if (Phaser.Input.Keyboard.JustDown(this.teclas.F)) this.pedidoAjuda = true;
 
@@ -85,7 +102,7 @@ export default class Rescuer extends Phaser.GameObjects.Sprite {
   receberDano(quantidade, tempo) {
     if (tempo < this.invulneravelAte) return;
     this.saude = Math.max(0, this.saude - quantidade);
-    this.invulneravelAte = tempo + 700;
+    this.invulneravelAte = tempo + INVULNERAVEL_MS;
     this.scene.sound.play('dano', { volume: 0.6 });
     efeitoDano(this.scene);
     textoFlutuante(this.scene, this.x, this.y - 10, `-${quantidade} HP`, '#fc8181');

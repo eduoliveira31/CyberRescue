@@ -1,4 +1,10 @@
-// Cena do menu inicial: terminal tático com controlos, legenda e botão JOGAR
+/*
+ * CENA: MENU INICIAL
+ * Primeiro ecrã do jogo. Mostra o título, o painel de controlos, a legenda
+ * das entidades (com as animações reais) e o botão JOGAR (ou tecla ENTER),
+ * que inicia a GameScene no Nível 1. Os elementos visuais comuns vêm de ../ui.js.
+ */
+
 import { desenharFundo, painel, tecla, botao, FONTE } from '../ui.js';
 
 export default class MenuScene extends Phaser.Scene {

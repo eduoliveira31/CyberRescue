@@ -1,3 +1,8 @@
+/*
+ * UTILITÁRIOS DE INTERFACE
+ * Fundo tático, painéis, teclas e botões partilhados pelas cenas de menu e fim.
+ */
+
 // Utilitários visuais partilhados pelo menu, HUD e ecrã final (estética de terminal tático)
 export const CIANO = 0x4fd1c5;
 export const FONTE = 'monospace';

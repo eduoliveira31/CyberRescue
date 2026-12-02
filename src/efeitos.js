@@ -1,3 +1,8 @@
+/*
+ * EFEITOS VISUAIS
+ * Partículas, textos flutuantes e vinheta de dano usados pelas entidades.
+ */
+
 // Efeitos visuais leves: partículas feitas com círculos + tweens, textos flutuantes e vinheta de dano
 
 // Uma partícula que se desloca, encolhe/cresce e desvanece
