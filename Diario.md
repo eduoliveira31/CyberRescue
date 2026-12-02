@@ -218,3 +218,27 @@ Redesenhar o menu, o HUD e o ecrã final com a estética de um terminal tático 
 - **Finalidade:** redesenhar a interface das três cenas.
 - **Resultado:** interface implementada e verificada só quanto à sintaxe; por testar no browser.
 - **Decisões tomadas:** código revisto pelo autor; posições e cores ajustáveis.
+
+## Sessão 9 — 2 de dezembro de 2026
+
+### Objetivo
+Corrigir o erro fatal no arranque do jogo (`HUD.atualizar` a ler `setText` de um elemento indefinido).
+
+### Atividades realizadas
+- Análise do `HUD.js`: o redesenho da sessão anterior deixou métodos duplicados, incluindo uma versão antiga de `atualizar()` que usava textos que já não existem (`textoEsq`, `textoMeio`).
+- Remoção dos duplicados, ficando uma única versão de cada método, e verificação defensiva em `atualizar()` antes de usar os elementos.
+
+### Problemas
+- `Uncaught TypeError: Cannot read properties of undefined (reading 'setText')` em `HUD.atualizar`.
+
+### Soluções
+- Limpeza do ficheiro e guarda defensiva em `atualizar()`.
+
+### Decisões
+- Manter apenas a versão nova do HUD; sintaxe validada com `node --check`.
+
+### Declaração de Utilização de IA
+- **Ferramenta usada:** Claude Code (modelo Sonnet 5.5).
+- **Finalidade:** diagnosticar e corrigir o erro no HUD.
+- **Resultado:** erro corrigido, por confirmar no browser.
+- **Decisões tomadas:** correção revista pelo autor.
