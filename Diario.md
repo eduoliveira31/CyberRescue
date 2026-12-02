@@ -190,3 +190,31 @@ Animação direcional completa do socorrista e minimapa de telemetria partilhada
 - **Finalidade:** implementar a animação direcional e o minimapa.
 - **Resultado:** funcionalidades implementadas, por testar no browser.
 - **Decisões tomadas:** código revisto pelo autor; tamanhos e cores ajustáveis.
+
+## Sessão 8 — 2 de dezembro de 2026
+
+### Objetivo
+Redesenhar o menu, o HUD e o ecrã final com a estética de um terminal tático de resgate.
+
+### Atividades realizadas
+- Novo `src/ui.js` com utilitários partilhados: fundo com grelha de radar, painéis com borda ciano, teclas destacadas e botões com hover.
+- `MenuScene.js`: título e subtítulo, painel de controlos, legenda animada das entidades, socorrista e drone a desfilar e botão JOGAR (também com ENTER).
+- `HUD.js`: barra superior em blocos (saúde com gradiente e oxigénio, vítimas com ícone, pontos, local, badge do estado do drone e botão de som) e barra inferior com atalhos; minimapa subido para não a tapar.
+- `GameOverScene.js`: relatório de missão com pontuação, vítimas, nível alcançado e tempo total, e botões JOGAR NOVAMENTE e VOLTAR AO MENU.
+- `GameScene.js`: regista o início da missão e envia nível e duração ao ecrã final.
+
+### Problemas
+- O tempo total tinha de sobreviver ao reinício da cena entre níveis.
+
+### Soluções
+- O instante de início é passado nos dados do `scene.restart`.
+
+### Decisões
+- Utilitários visuais num só ficheiro para manter a mesma aparência nas três cenas.
+- Texto desenhado com gráficos Phaser, sem novos assets.
+
+### Declaração de Utilização de IA
+- **Ferramenta usada:** Claude Code (modelo Sonnet 5.5).
+- **Finalidade:** redesenhar a interface das três cenas.
+- **Resultado:** interface implementada e verificada só quanto à sintaxe; por testar no browser.
+- **Decisões tomadas:** código revisto pelo autor; posições e cores ajustáveis.

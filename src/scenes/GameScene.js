@@ -20,6 +20,7 @@ export default class GameScene extends Phaser.Scene {
     this.indiceNivel = dados && dados.nivel ? dados.nivel - 1 : 0;
     this.pontuacao = dados && dados.pontuacao ? dados.pontuacao : 0;
     this.salvasAnteriores = dados && dados.salvasTotal ? dados.salvasTotal : 0;
+    this.inicioMissao = dados && dados.inicioMissao ? dados.inicioMissao : Date.now();
   }
 
   create() {
@@ -167,7 +168,8 @@ export default class GameScene extends Phaser.Scene {
       this.scene.restart({
         nivel: this.nivel.id + 1,
         pontuacao: this.pontuacao,
-        salvasTotal: this.salvasAnteriores + this.salvasNivel
+        salvasTotal: this.salvasAnteriores + this.salvasNivel,
+        inicioMissao: this.inicioMissao
       });
     });
   }
@@ -179,7 +181,9 @@ export default class GameScene extends Phaser.Scene {
       vitoria,
       pontuacao: this.pontuacao,
       salvas: this.salvasAnteriores + this.salvasNivel,
-      total: this.totalGlobal
+      total: this.totalGlobal,
+      nivel: this.nivel.id,
+      duracao: Date.now() - this.inicioMissao
     });
   }
 }
