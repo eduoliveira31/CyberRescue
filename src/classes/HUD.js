@@ -45,6 +45,11 @@ export default class HUD {
     this.textoDrone = scene.add.text(600, 25, '', { ...val, fontSize: '13px', color: '#07121a' })
       .setOrigin(0.5).setDepth(102);
     this.estadoAnterior = null;
+    // Aviso discreto de saúde crítica
+    this.avisoCritico = scene.add.text(400, 54, '⚠ SAÚDE CRÍTICA', {
+      fontFamily: 'monospace', fontSize: '13px', color: '#fc8181', fontStyle: 'bold',
+      backgroundColor: '#000000a0', padding: { x: 6, y: 2 }
+    }).setOrigin(0.5).setDepth(101).setVisible(false);
 
     // Botão de som (clicável ou tecla M)
     this.textoSom = scene.add.text(736, 22, '', { ...val, fontSize: '13px' })
@@ -163,7 +168,13 @@ export default class HUD {
       Phaser.Display.Color.ValueToColor(de), Phaser.Display.Color.ValueToColor(para), 100, t * 100);
     if (!this.barras || !this.textoVitimas || !this.textoPontos || !this.textoNivel || !this.textoDrone) return;
     this.barras.clear();
-    this.desenharBarra(10, 16, 156, 10, f, Phaser.Display.Color.GetColor(m.r, m.g, m.b));
+    const critico = f < 0.3;
+    const pulso = 0.5 + 0.5 * Math.sin(this.cena.time.now / 120);
+    const corBarra = critico
+      ? Phaser.Display.Color.GetColor(150 + 105 * pulso, 20, 20) // pulsa a vermelho
+      : Phaser.Display.Color.GetColor(m.r, m.g, m.b);
+    this.desenharBarra(10, 16, 156, 10, f, corBarra);
+    this.avisoCritico.setVisible(critico).setAlpha(0.5 + 0.5 * pulso);
     this.desenharBarra(10, 31, 156, 5, Phaser.Math.Clamp(oxigenio / 100, 0, 1), 0x63b3ed);
     this.textoSaude.setText(`${Math.ceil(saude)}  O2 ${Math.ceil(oxigenio)}`);
 

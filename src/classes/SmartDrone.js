@@ -1,3 +1,5 @@
+import { jato, textoFlutuante } from '../efeitos.js';
+
 // Drone autónomo com Máquina de Estados Finitos (PATROL, EXTINGUISH, ASSIST)
 export const ESTADOS = {
   PATROL: 'PATROL',
@@ -95,8 +97,7 @@ export default class SmartDrone extends Phaser.GameObjects.Sprite {
       this.irPara(fogo.x, fogo.y);
     } else {
       this.body.setVelocity(0, 0);
-      fogo.apagar(40 * delta / 1000);
-      this.tocarExtintor();
+      this.apagarFogo(fogo, 40 * delta / 1000);
     }
   }
 
@@ -113,8 +114,18 @@ export default class SmartDrone extends Phaser.GameObjects.Sprite {
     }
     const perigo = this.fogoMaisPerto(jogador, fogos, this.raioProtecao);
     if (perigo) {
-      perigo.apagar(40 * segundos);
-      this.tocarExtintor();
+      this.apagarFogo(perigo, 40 * segundos);
+    }
+  }
+
+  // Apaga o fogo com jato de espuma; dá pontos e texto flutuante quando fica extinto
+  apagarFogo(fogo, quantidade) {
+    const { x, y } = fogo;
+    jato(this.scene, this.x, this.y + 6, x, y);
+    this.tocarExtintor();
+    if (fogo.apagar(quantidade)) {
+      this.scene.pontuacao += 25;
+      textoFlutuante(this.scene, x, y, '+25 PTS', '#4fd1c5');
     }
   }
 

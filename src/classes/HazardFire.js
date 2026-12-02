@@ -1,3 +1,5 @@
+import { particula } from '../efeitos.js';
+
 const ESCALA_BASE = 1.3;
 
 // Foco de incêndio (chamas animadas) que fere o jogador e pode ser extinto pelo drone
@@ -11,9 +13,27 @@ export default class HazardFire extends Phaser.GameObjects.Sprite {
 
     this.intensidade = 100; // chega a 0 quando o fogo é apagado
     this.dano = 10;
+    this.acumulador = 0;
     this.etiqueta = scene.add.text(x, y - 32, 'FOGO', {
       fontFamily: 'monospace', fontSize: '11px', color: '#fbd38d'
     }).setOrigin(0.5).setDepth(5);
+  }
+
+  // Fumo escuro e faíscas laranja/amarelas a subir; menos partículas quanto mais fraco o fogo
+  emitir(delta) {
+    this.acumulador += delta;
+    const intervalo = 90 / Math.max(0.3, this.intensidade / 100);
+    if (this.acumulador < intervalo) return;
+    this.acumulador = 0;
+    const px = this.x + (Math.random() - 0.5) * 16;
+    particula(this.scene, px, this.y - 6, {
+      cor: 0x2d3748, raio: 4 + Math.random() * 3, vx: (Math.random() - 0.5) * 20, vy: -35 - Math.random() * 20,
+      duracao: 1100, escalaFim: 2, alfa: 0.55, depth: 18
+    });
+    particula(this.scene, px, this.y - 4, {
+      cor: Math.random() < 0.5 ? 0xed8936 : 0xfaf089, raio: 1.5 + Math.random(),
+      vx: (Math.random() - 0.5) * 40, vy: -60 - Math.random() * 40, duracao: 600, escalaFim: 0.3, depth: 19
+    });
   }
 
   // Reduz a intensidade; devolve true se o fogo ficou extinto

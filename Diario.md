@@ -242,3 +242,32 @@ Corrigir o erro fatal no arranque do jogo (`HUD.atualizar` a ler `setText` de um
 - **Finalidade:** diagnosticar e corrigir o erro no HUD.
 - **Resultado:** erro corrigido, por confirmar no browser.
 - **Decisões tomadas:** correção revista pelo autor.
+
+## Sessão 10 — 2 de dezembro de 2026
+
+### Objetivo
+Adicionar partículas, feedback de dano, pontuação flutuante e alertas visuais.
+
+### Atividades realizadas
+- Novo `src/efeitos.js` com partículas (círculos + tweens), explosão, jato, texto flutuante e vinheta de dano com abanão da câmara.
+- `HazardFire.js`: fumo escuro e faíscas laranja/amarelas a subir dos fogos ativos.
+- `SmartDrone.js`: jato de espuma/água ao apagar fogos (EXTINGUISH e ASSIST); fogo extinto dá "+25 PTS".
+- `Victim.js`: explosão verde/dourada e "+100 PTS" ao resgatar; indicador "[E] Resgatar" quando o socorrista está ao alcance.
+- `Rescuer.js`: vinheta vermelha, abanão e "-N HP" ao levar dano.
+- `HUD.js`: barra de saúde pulsa a vermelho e aparece "SAÚDE CRÍTICA" abaixo de 30%.
+
+### Problemas
+- A API de partículas do Phaser 4 difere da v3 e não pôde ser testada aqui.
+
+### Soluções
+- Partículas feitas à mão com círculos e tweens, sem depender dessa API.
+
+### Decisões
+- Os efeitos ficam abaixo do nevoeiro, tal como as entidades; vinheta e textos de dano ficam por cima.
+- O drone passa a dar 25 pontos por fogo apagado.
+
+### Declaração de Utilização de IA
+- **Ferramenta usada:** Claude Code (modelo Sonnet 5.5).
+- **Finalidade:** implementar os efeitos visuais e alertas.
+- **Resultado:** código verificado só quanto à sintaxe; por testar no browser.
+- **Decisões tomadas:** código revisto pelo autor; intensidades ajustáveis.

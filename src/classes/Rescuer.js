@@ -1,3 +1,5 @@
+import { efeitoDano, textoFlutuante } from '../efeitos.js';
+
 // Socorrista controlado pelo jogador (placeholder: quadrado azul)
 export default class Rescuer extends Phaser.GameObjects.Sprite {
   constructor(scene, x, y) {
@@ -85,6 +87,8 @@ export default class Rescuer extends Phaser.GameObjects.Sprite {
     this.saude = Math.max(0, this.saude - quantidade);
     this.invulneravelAte = tempo + 700;
     this.scene.sound.play('dano', { volume: 0.6 });
+    efeitoDano(this.scene);
+    textoFlutuante(this.scene, this.x, this.y - 10, `-${quantidade} HP`, '#fc8181');
   }
 
   estaMorto() {

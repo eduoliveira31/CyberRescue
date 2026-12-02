@@ -130,6 +130,12 @@ export default class GameScene extends Phaser.Scene {
     this.fogos = this.fogos.filter((f) => f.active);
     this.salvasNivel = this.totalNivel - this.vitimas.length;
 
+    // Partículas dos fogos e indicador "[E] Resgatar" das vítimas ao alcance
+    this.fogos.forEach((f) => f.emitir(delta));
+    this.vitimas.forEach((v) => {
+      v.mostrarIndicador(Phaser.Math.Distance.Between(this.jogador.x, this.jogador.y, v.x, v.y) <= this.jogador.raioResgate);
+    });
+
     // Dano ao tocar num foco de incêndio
     this.fogos.forEach((fogo) => {
       const dist = Phaser.Math.Distance.Between(this.jogador.x, this.jogador.y, fogo.x, fogo.y);

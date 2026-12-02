@@ -1,4 +1,6 @@
-// Vítima a resgatar (placeholder: círculo amarelo)
+import { explosao, textoFlutuante } from '../efeitos.js';
+
+// Vítima a resgatar
 export default class Victim extends Phaser.GameObjects.Sprite {
   constructor(scene, x, y) {
     super(scene, x, y, 'vitima', 0);
@@ -10,17 +12,24 @@ export default class Victim extends Phaser.GameObjects.Sprite {
     this.etiqueta = scene.add.text(x, y - 24, 'VÍTIMA [E]', {
       fontFamily: 'monospace', fontSize: '11px', color: '#faf089'
     }).setOrigin(0.5).setDepth(5);
+    // Indicador que aparece quando o socorrista está ao alcance
+    this.indicador = scene.add.text(x, y - 40, '[E] Resgatar', {
+      fontFamily: 'monospace', fontSize: '12px', color: '#ffffff', fontStyle: 'bold',
+      backgroundColor: '#2f855a', padding: { x: 4, y: 2 }
+    }).setOrigin(0.5).setDepth(21).setVisible(false);
+  }
+
+  // Mostra/esconde o indicador "[E] Resgatar" com ligeiro flutuar
+  mostrarIndicador(visivel) {
+    this.indicador.setVisible(visivel);
+    if (visivel) this.indicador.y = this.y - 40 + Math.sin(this.scene.time.now / 150) * 2;
   }
 
   // Devolve os pontos ganhos e remove a vítima do mapa
   resgatar() {
     const scene = this.scene;
-    const aviso = scene.add.text(this.x, this.y - 10, `+${this.pontos}`, {
-      fontFamily: 'monospace', fontSize: '20px', color: '#68d391'
-    }).setOrigin(0.5).setDepth(20);
-    scene.tweens.add({
-      targets: aviso, y: this.y - 50, alpha: 0, duration: 800, onComplete: () => aviso.destroy()
-    });
+    explosao(scene, this.x, this.y, [0x68d391, 0x48bb78, 0xfaf089, 0xf6e05e]);
+    textoFlutuante(scene, this.x, this.y, `+${this.pontos} PTS`, '#68d391');
     const pontos = this.pontos;
     this.destroy();
     return pontos;
@@ -28,6 +37,7 @@ export default class Victim extends Phaser.GameObjects.Sprite {
 
   destroy(fromScene) {
     if (this.etiqueta) this.etiqueta.destroy();
+    if (this.indicador) this.indicador.destroy();
     super.destroy(fromScene);
   }
 }
