@@ -164,3 +164,29 @@ Adicionar a camada visual em pixel-art animada e o sistema de áudio.
 - **Finalidade:** gerar os assets gráficos e sonoros por código e integrá-los nas cenas e entidades.
 - **Resultado:** jogo com pixel-art animada e áudio, por testar no browser (sons e animações não foram ouvidos nem vistos a correr).
 - **Decisões tomadas:** assets revistos pelo autor; estilo e volumes ajustáveis.
+
+## Sessão 7 — 2 de dezembro de 2026
+
+### Objetivo
+Animação direcional completa do socorrista e minimapa de telemetria partilhada pelo drone.
+
+### Atividades realizadas
+- `Rescuer.js`: caminhada em 8 direções com flipX no eixo X, inclinação do sprite para o lado do movimento e balanço do passo.
+- `HUD.js`: minimapa/radar semitransparente no canto inferior direito, acima do nevoeiro, com paredes descobertas, socorrista (azul), drone (ciano), vítimas detetadas (amarelo pulsante) e fogos detetados (vermelho pulsante).
+- `GameScene.js`: passa o nível ao HUD e atualiza o minimapa a cada frame com os raios de visão do `FogOfWar`.
+
+### Problemas
+- O sprite só tem vista frontal, pelo que a caminhada lateral quase não se distinguia.
+
+### Soluções
+- Inclinação e balanço em código, em vez de novos frames.
+
+### Decisões
+- O drone só marca alvos dentro do seu raio de telemetria; as marcas persistem até o alvo desaparecer.
+- Zonas descobertas ficam guardadas durante o nível.
+
+### Declaração de Utilização de IA
+- **Ferramenta usada:** Claude Code (modelo Sonnet 5.5).
+- **Finalidade:** implementar a animação direcional e o minimapa.
+- **Resultado:** funcionalidades implementadas, por testar no browser.
+- **Decisões tomadas:** código revisto pelo autor; tamanhos e cores ajustáveis.

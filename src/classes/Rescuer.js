@@ -36,13 +36,21 @@ export default class Rescuer extends Phaser.GameObjects.Sprite {
     ).normalize().scale(this.velocidade);
     this.body.setVelocity(direcao.x, direcao.y);
 
-    // Animação de caminhada só enquanto se move; vira o sprite conforme a direção
+    // Animação de caminhada em 8 direções: o sprite vira-se no eixo X (flipX),
+    // inclina-se para o lado do movimento e "salta" ligeiramente em cada passo
     if (direcao.length() > 0) {
       this.anims.play('socorrista-andar', true);
-      if (direcao.x !== 0) this.setFlipX(direcao.x < 0);
+      const nx = direcao.x / this.velocidade;
+      const ny = direcao.y / this.velocidade;
+      if (nx !== 0) this.setFlipX(nx < 0);
+      const alvoAngulo = nx * 12 - (ny < 0 ? nx * 4 : 0);
+      this.setAngle(Phaser.Math.Linear(this.angle, alvoAngulo, 0.3));
+      this.setScale(1, 1 + Math.sin(tempo / 60) * 0.04); // balanço do passo
     } else {
       this.anims.stop();
       this.setFrame(0);
+      this.setAngle(0);
+      this.setScale(1);
     }
 
     // O oxigénio gasta-se devagar; sem oxigénio a saúde desce

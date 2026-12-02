@@ -5,8 +5,11 @@ const COR_ESTADO = {
   ASSIST: '#b794f4'
 };
 
+// Minimapa: 6 px por tile, canto inferior direito
+const MM_ESCALA = 6;
+
 export default class HUD {
-  constructor(scene) {
+  constructor(scene, nivel, tamTile) {
     const estilo = { fontFamily: 'monospace', fontSize: '15px', color: '#ffffff' };
 
     this.fundo = scene.add.rectangle(400, 22, 800, 44, 0x000000, 0.75).setDepth(100);
@@ -25,6 +28,80 @@ export default class HUD {
     this.textoAjuda = scene.add.text(788, 24, 'E: resgatar  F: chamar drone', {
       ...estilo, fontSize: '12px', color: '#a0aec0'
     }).setOrigin(1, 0).setDepth(101);
+
+    this.criarMinimapa(scene, nivel, tamTile);
+  }
+
+  // Radar com a telemetria partilhada pelo drone (sempre acima do nevoeiro)
+  criarMinimapa(scene, nivel, tamTile) {
+    this.mmMapa = nivel.mapa;
+    this.mmTile = tamTile;
+    this.mmCols = nivel.mapa[0].length;
+    this.mmLinhas = nivel.mapa.length;
+    this.mmX = 800 - this.mmCols * MM_ESCALA - 8;
+    this.mmY = 600 - this.mmLinhas * MM_ESCALA - 8;
+    this.mmDescoberto = new Set();   // tiles já revelados
+    this.mmVitimas = new Set();      // vítimas detetadas pelo drone
+    this.mmFogos = new Set();        // fogos detetados pelo drone
+    this.mmGfx = scene.add.graphics().setDepth(110);
+    this.mmTitulo = scene.add.text(this.mmX, this.mmY - 12, 'RADAR DRONE', {
+      fontFamily: 'monospace', fontSize: '10px', color: '#4fd1c5'
+    }).setDepth(110);
+  }
+
+  // Atualiza descobertas, deteções do drone e redesenha o minimapa
+  atualizarMinimapa(tempo, jogador, drone, vitimas, fogos, raioJogador, raioDrone) {
+    const T = this.mmTile;
+    // Marca como descobertos os tiles vistos pelo socorrista ou pela telemetria do drone
+    [[jogador, raioJogador], [drone, raioDrone]].forEach(([e, r]) => {
+      const c0 = Math.max(0, Math.floor((e.x - r) / T));
+      const c1 = Math.min(this.mmCols - 1, Math.floor((e.x + r) / T));
+      const l0 = Math.max(0, Math.floor((e.y - r) / T));
+      const l1 = Math.min(this.mmLinhas - 1, Math.floor((e.y + r) / T));
+      for (let l = l0; l <= l1; l++) {
+        for (let c = c0; c <= c1; c++) {
+          const dx = c * T + T / 2 - e.x;
+          const dy = l * T + T / 2 - e.y;
+          if (dx * dx + dy * dy <= r * r) this.mmDescoberto.add(l * this.mmCols + c);
+        }
+      }
+    });
+    // O drone "deteta e marca" alvos que passem dentro do seu raio de telemetria
+    vitimas.forEach((v) => {
+      if (Phaser.Math.Distance.Between(drone.x, drone.y, v.x, v.y) <= raioDrone) this.mmVitimas.add(v);
+    });
+    fogos.forEach((f) => {
+      if (Phaser.Math.Distance.Between(drone.x, drone.y, f.x, f.y) <= raioDrone) this.mmFogos.add(f);
+    });
+
+    const g = this.mmGfx;
+    const E = MM_ESCALA;
+    const k = E / T;
+    g.clear();
+    g.fillStyle(0x000000, 0.55).fillRect(this.mmX - 2, this.mmY - 2, this.mmCols * E + 4, this.mmLinhas * E + 4);
+    g.lineStyle(1, 0x4fd1c5, 0.8).strokeRect(this.mmX - 2, this.mmY - 2, this.mmCols * E + 4, this.mmLinhas * E + 4);
+    this.mmDescoberto.forEach((id) => {
+      const c = id % this.mmCols;
+      const l = Math.floor(id / this.mmCols);
+      const parede = this.mmMapa[l][c] === '#';
+      g.fillStyle(parede ? 0x8a94a6 : 0x1f3a3a, parede ? 0.9 : 0.6)
+        .fillRect(this.mmX + c * E, this.mmY + l * E, E, E);
+    });
+
+    const pulso = 0.5 + 0.5 * Math.sin(tempo / 180);
+    this.mmFogos.forEach((f) => {
+      if (!f.active) { this.mmFogos.delete(f); return; }
+      g.fillStyle(0xf56565, 0.6 + 0.4 * pulso).fillCircle(this.mmX + f.x * k, this.mmY + f.y * k, 2 + pulso * 1.5);
+    });
+    this.mmVitimas.forEach((v) => {
+      if (!v.active) { this.mmVitimas.delete(v); return; }
+      const px = this.mmX + v.x * k;
+      const py = this.mmY + v.y * k;
+      g.lineStyle(1, 0xfaf089, 1 - pulso).strokeCircle(px, py, 3 + pulso * 4);
+      g.fillStyle(0xfaf089, 1).fillCircle(px, py, 2.5);
+    });
+    g.fillStyle(0x4fd1c5, 1).fillCircle(this.mmX + drone.x * k, this.mmY + drone.y * k, 2.5);
+    g.fillStyle(0x63b3ed, 1).fillCircle(this.mmX + jogador.x * k, this.mmY + jogador.y * k, 3);
   }
 
   // Silencia ou ativa todo o som do Phaser

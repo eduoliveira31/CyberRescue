@@ -55,7 +55,7 @@ export default class GameScene extends Phaser.Scene {
 
     // Nevoeiro (profundidade 50/51) por cima do mapa e abaixo do HUD (100+)
     this.nevoeiro = new FogOfWar(this, 800, 600, 50);
-    this.hud = new HUD(this);
+    this.hud = new HUD(this, this.nivel, TAM_TILE);
     this.input.keyboard.once('keydown-ESC', () => this.terminar(false));
 
     // Som ambiente em loop, parado ao sair da cena
@@ -144,6 +144,9 @@ export default class GameScene extends Phaser.Scene {
       estadoDrone: this.drone.estado,
       nivel: `Nível ${this.nivel.id}: ${this.nivel.nomeCurto}`
     });
+
+    this.hud.atualizarMinimapa(tempo, this.jogador, this.drone, this.vitimas, this.fogos,
+      this.nevoeiro.raioSocorrista, this.nevoeiro.raioDrone);
 
     if (this.jogador.estaMorto()) this.terminar(false);
     else if (this.vitimas.length === 0) this.concluirNivel();
