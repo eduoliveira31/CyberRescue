@@ -436,3 +436,29 @@ Fazer da tecla F um interruptor ASSIST/PATROL e garantir o regresso automático 
 - **Finalidade:** ajustar a FSM do drone e atualizar a documentação.
 - **Resultado:** sintaxe verificada em Node; comportamento por testar no browser.
 - **Decisões tomadas:** código revisto pelo autor.
+
+## Sessão 17 — 3 de dezembro de 2026
+
+### Objetivo
+Substituir as referências a locais reais por nomes táticos de emergência, adequados ao tema.
+
+### Atividades realizadas
+- `levels.js`: níveis renomeados para "Setor A: Ala Administrativa" e "Setor B: Laboratório Subterrâneo"; novo campo `setor`; comentários dos mapas atualizados.
+- `MenuScene.js`: subtítulo passou a "Unidade de Resgate Cooperativo Humano-IA".
+- `HUD.js`: bloco LOCAL com "LOCAL · SETOR X" e o nome completo por baixo; blocos da barra superior reajustados para dar mais largura.
+
+### Problemas
+- O nome "Laboratório Subterrâneo" não cabia no espaço anterior do bloco LOCAL.
+
+### Soluções
+- Bloco LOCAL alargado para 144 px e letra reduzida automaticamente quando necessário (`ajustarLocal()`).
+
+### Decisões
+- O aviso de início de nível usa o nome curto ("Nível 1: Ala Administrativa").
+- As entradas antigas deste diário não foram alteradas.
+
+### Declaração de Utilização de IA
+- **Ferramenta usada:** Claude Code (modelo Sonnet 5.5).
+- **Finalidade:** renomear os mapas e ajustar o HUD.
+- **Resultado:** sintaxe verificada em Node; alinhamento visual por confirmar no browser.
+- **Decisões tomadas:** código revisto pelo autor.

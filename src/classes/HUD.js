@@ -15,6 +15,7 @@ const COR_ESTADO = {
 // === PARÂMETROS CONFIGURÁVEIS ===
 const MM_ESCALA = 6; // minimapa: píxeis por tile (canto inferior direito)
 const SAUDE_CRITICA = 0.3; // abaixo desta fração a barra pulsa e surge o aviso
+const LOCAL_LARGURA_MAX = 144; // largura máxima do nome do local no HUD (px)
 const TEMPO_CRITICO = 15;  // segundos abaixo dos quais o relógio fica vermelho a pulsar
 // === FIM DOS PARÂMETROS ===
 
@@ -30,29 +31,32 @@ export default class HUD {
     fundo.fillStyle(0x07121a, 0.88).fillRect(0, 0, 800, 44);
     fundo.lineStyle(2, 0x4fd1c5, 0.9).lineBetween(0, 44, 800, 44);
     fundo.lineStyle(1, 0x4fd1c5, 0.3);
-    [168, 240, 308, 376, 510, 604, 716].forEach((x) => fundo.lineBetween(x, 6, x, 38));
+    [160, 226, 290, 350, 510, 604, 716].forEach((x) => fundo.lineBetween(x, 6, x, 38));
 
     // Bloco 1: saúde (barra com gradiente) e oxigénio
     scene.add.text(10, 3, 'SAÚDE', rot).setDepth(101);
-    this.textoSaude = scene.add.text(158, 3, '', { ...rot, color: '#ffffff' }).setOrigin(1, 0).setDepth(101);
+    this.textoSaude = scene.add.text(150, 3, '', { ...rot, color: '#ffffff' }).setOrigin(1, 0).setDepth(101);
     this.barras = scene.add.graphics().setDepth(101);
 
     // Bloco 2: vítimas com ícone
-    scene.add.text(178, 3, 'VÍTIMAS', rot).setDepth(101);
-    scene.add.sprite(189, 28, 'vitima', 0).setScale(0.6).setDepth(101);
-    this.textoVitimas = scene.add.text(206, 17, '', val).setDepth(101);
+    scene.add.text(170, 3, 'VÍTIMAS', rot).setDepth(101);
+    scene.add.sprite(181, 28, 'vitima', 0).setScale(0.6).setDepth(101);
+    this.textoVitimas = scene.add.text(198, 17, '', val).setDepth(101);
 
     // Bloco 3: pontuação
-    scene.add.text(250, 3, 'PONTOS', rot).setDepth(101);
-    this.textoPontos = scene.add.text(250, 17, '', val).setDepth(101);
+    scene.add.text(236, 3, 'PONTOS', rot).setDepth(101);
+    this.textoPontos = scene.add.text(236, 17, '', val).setDepth(101);
 
     // Bloco 4: tempo restante da missão (fica vermelho e a pulsar nos últimos segundos)
-    scene.add.text(318, 3, 'TEMPO', rot).setDepth(101);
-    this.textoTempo = scene.add.text(318, 17, '', val).setDepth(101);
+    scene.add.text(300, 3, 'TEMPO', rot).setDepth(101);
+    this.textoTempo = scene.add.text(300, 17, '', val).setDepth(101);
 
     // Bloco 5: local / nível
-    scene.add.text(386, 3, 'LOCAL', rot).setDepth(101);
-    this.textoNivel = scene.add.text(386, 19, '', { ...val, fontSize: '10px', color: '#faf089' }).setDepth(101);
+    // Etiqueta com o setor (ex.: "LOCAL · SETOR A") e o nome completo por baixo;
+    // o tamanho da letra reduz-se se o nome não couber (ver ajustarLocal)
+    scene.add.text(360, 3, nivel.setor ? `LOCAL · ${nivel.setor}` : 'LOCAL', rot).setDepth(101);
+    this.textoNivel = scene.add.text(360, 20, '', { ...val, fontSize: '10px', color: '#faf089' }).setDepth(101);
+    this.localAnterior = null;
 
     // Bloco 6: bateria do drone (barra + percentagem)
     scene.add.text(520, 3, 'BATERIA', rot).setDepth(101);
@@ -87,6 +91,18 @@ export default class HUD {
     }).setOrigin(0.5).setDepth(101);
 
     this.criarMinimapa(scene, nivel, tamTile);
+  }
+
+  // Escreve o nome do local e reduz a letra até caber inteiro no bloco LOCAL (sem cortes)
+  ajustarLocal(texto) {
+    if (texto === this.localAnterior) return;
+    this.localAnterior = texto;
+    let tamanho = 10;
+    this.textoNivel.setFontSize(`${tamanho}px`).setText(texto);
+    while (this.textoNivel.width > LOCAL_LARGURA_MAX && tamanho > 7) {
+      tamanho -= 0.5;
+      this.textoNivel.setFontSize(`${tamanho}px`);
+    }
   }
 
   // Silencia ou ativa todo o som do Phaser
@@ -194,14 +210,14 @@ export default class HUD {
     const corBarra = critico
       ? Phaser.Display.Color.GetColor(150 + 105 * pulso, 20, 20) // pulsa a vermelho
       : Phaser.Display.Color.GetColor(m.r, m.g, m.b);
-    this.desenharBarra(10, 16, 156, 10, f, corBarra);
+    this.desenharBarra(10, 16, 140, 10, f, corBarra);
     this.avisoCritico.setVisible(critico).setAlpha(0.5 + 0.5 * pulso);
-    this.desenharBarra(10, 31, 156, 5, Phaser.Math.Clamp(oxigenio / 100, 0, 1), 0x63b3ed);
+    this.desenharBarra(10, 31, 140, 5, Phaser.Math.Clamp(oxigenio / 100, 0, 1), 0x63b3ed);
     this.textoSaude.setText(`${Math.ceil(saude)}  O2 ${Math.ceil(oxigenio)}`);
 
     this.textoVitimas.setText(`${salvas}/${salvas + restantes}`);
     this.textoPontos.setText(`${pontos}`);
-    this.textoNivel.setText(nivel || '');
+    this.ajustarLocal(nivel || '');
 
     // Tempo restante em mm:ss; abaixo de TEMPO_CRITICO segundos pulsa a vermelho
     const seg = Math.ceil(tempo);

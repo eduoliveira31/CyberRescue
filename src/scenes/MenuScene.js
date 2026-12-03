@@ -19,7 +19,7 @@ export default class MenuScene extends Phaser.Scene {
     painel(this, 40, 20, 720, 100);
     this.add.text(400, 56, 'CYBER-RESCUE', { fontFamily: FONTE, fontSize: '46px', color: '#4fd1c5', fontStyle: 'bold' })
       .setOrigin(0.5);
-    this.add.text(400, 98, 'Unidade de Resgate Cooperativo Humano-IA — Viana do Castelo', {
+    this.add.text(400, 98, 'Unidade de Resgate Cooperativo Humano-IA', {
       fontFamily: FONTE, fontSize: '14px', color: '#a0d8d0'
     }).setOrigin(0.5);
 

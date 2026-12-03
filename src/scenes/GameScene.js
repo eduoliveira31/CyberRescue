@@ -216,7 +216,7 @@ export default class GameScene extends Phaser.Scene {
       estadoDrone: this.drone.estado,
       bateria: this.drone.bateria,
       tempo: this.tempoRestante,
-      nivel: `N${this.nivel.id} ${this.nivel.nomeCurto}`
+      nivel: this.nivel.nomeCurto
     });
 
     this.hud.atualizarMinimapa(tempo, this.jogador, this.drone, this.vitimas, this.fogos,

@@ -1,7 +1,7 @@
 /*
  * DADOS: NÍVEIS DO JOGO
- * Os 2 níveis inspirados em locais de Viana do Castelo (ESTG-IPVC e Praça da
- * República). Para editar um nível basta alterar a matriz "mapa" e as listas
+ * Os 2 níveis são setores de uma instalação em emergência (Ala Administrativa e
+ * Laboratório Subterrâneo). Para editar um nível basta alterar a matriz "mapa" e as listas
  * de posições; a GameScene constrói tudo a partir destes dados.
  */
 
@@ -9,7 +9,7 @@
 // Dados dos níveis (grelha 20x15, cada célula com 40x40 px = 800x600)
 // '#' = parede, '.' = chão. As posições de entidades são [coluna, linha].
 // Cada nível define: mapa (matriz de strings), jogador, drone, patrulha (pontos),
-// vitimas, fogos, danoFogo (dano por contacto; o intervalo entre danos é
+// nome/setor/nomeCurto (textos do HUD e avisos), vitimas, fogos, danoFogo (dano por contacto; o intervalo entre danos é
 // INVULNERAVEL_MS em Rescuer.js) e tempoLimite (segundos de missão do nível;
 // cada vítima resgatada acrescenta tempo, ver GameScene.js -> BONUS_TEMPO_VITIMA).
 // Os fogos são barreiras sólidas: só o drone os remove. Por isso cada vítima
@@ -21,8 +21,9 @@ export const TAM_TILE = 40;
 export const NIVEIS = [
   {
     id: 1,
-    nome: 'ESTG - IPVC (Viana do Castelo)',
-    nomeCurto: 'ESTG-IPVC',
+    nome: 'Setor A: Ala Administrativa',
+    setor: 'SETOR A',               // etiqueta do bloco LOCAL no HUD
+    nomeCurto: 'Ala Administrativa',
     // Salas de aula em cima e em baixo ligadas ao corredor por portas de 1 tile.
     // Cada sala com vítima tem um fogo exatamente na porta: [3,4], [16,4] e [9,11]
     mapa: [
@@ -53,10 +54,11 @@ export const NIVEIS = [
   },
   {
     id: 2,
-    nome: 'Centro Histórico / Praça da República',
-    nomeCurto: 'Praça da República',
-    // Quarteirões com vielas estreitas e praça central com monumento. Becos sem
-    // saída (colunas 5 e 9), um pátio com uma única entrada (canto inferior
+    nome: 'Setor B: Laboratório Subterrâneo',
+    setor: 'SETOR B',
+    nomeCurto: 'Laboratório Subterrâneo',
+    // Corredores estreitos e câmara central com equipamento. Becos sem saída
+    // (colunas 5 e 9), uma câmara com uma única entrada (canto inferior
     // direito) e um canto isolado em baixo à esquerda guardam as vítimas
     mapa: [
       '####################',
