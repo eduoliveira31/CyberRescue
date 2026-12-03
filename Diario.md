@@ -384,3 +384,29 @@ Permitir ao socorrista apagar fogos à mão com a tecla E, mantendo a propagaç�
 - **Finalidade:** implementar a extinção manual e atualizar a documentação.
 - **Resultado:** sintaxe verificada em Node; comportamento por testar no browser.
 - **Decisões tomadas:** código revisto pelo autor.
+
+## Sessão 15 — 3 de dezembro de 2026
+
+### Objetivo
+Corrigir a duração e o comportamento do estado ASSIST do drone ao premir F.
+
+### Atividades realizadas
+- `SmartDrone.js`: tempo mínimo de ASSIST de 5 s (`DURACAO_CHAMADA`) e raio de proteção de 130 px (`RAIO_PROTECAO`).
+- O drone voa até ao fogo mais perto do jogador e apaga-o; sem fogos, acompanha o jogador.
+- `decidirEstado()`: o ASSIST só termina com o tempo cumprido e sem fogos no raio, ou quando a bateria esgota (RECHARGING).
+
+### Problemas
+- O ASSIST acabava ao fim do tempo fixo, mesmo com fogos junto ao jogador, e só apagava quando já estava perto dele.
+
+### Soluções
+- Condição de saída com tempo mínimo e fogos no raio; o drone vai ao fogo em vez de esperar junto ao jogador.
+
+### Decisões
+- O drone segue o jogador em tempo real em vez de guardar uma posição fixa.
+- Se os fogos se propagarem sem parar, o ASSIST dura até a bateria esgotar.
+
+### Declaração de Utilização de IA
+- **Ferramenta usada:** Claude Code (modelo Sonnet 5.5).
+- **Finalidade:** corrigir a máquina de estados do drone.
+- **Resultado:** sintaxe verificada em Node; comportamento por testar no browser.
+- **Decisões tomadas:** código revisto pelo autor.

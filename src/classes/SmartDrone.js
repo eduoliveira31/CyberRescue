@@ -10,9 +10,9 @@ import { jato, textoFlutuante } from '../efeitos.js';
 // === PARÂMETROS CONFIGURÁVEIS ===
 const VELOCIDADE = 130;          // velocidade de voo do drone (px/s)
 const RAIO_DETECAO = 60;         // PATROL -> EXTINGUISH: distância a que deteta fogos (px)
-const RAIO_PROTECAO = 90;        // ASSIST: fogos a esta distância do jogador também são apagados (px)
+const RAIO_PROTECAO = 130;       // ASSIST: fogos a esta distância do jogador são apagados com prioridade (px)
 const LIMITE_SAUDE_BAIXA = 40;   // PATROL/EXTINGUISH -> ASSIST: saúde abaixo disto chama o drone sozinho
-const DURACAO_CHAMADA = 6000;    // duração do ASSIST depois de o jogador premir F (ms)
+const DURACAO_CHAMADA = 5000;    // tempo mínimo de ASSIST depois de o jogador premir F (ms)
 const VELOCIDADE_EXTINCAO = 40;  // intensidade de fogo removida por segundo
 const DISTANCIA_EXTINCAO = 40;   // distância a que o drone pára para apagar o fogo (px)
 const DISTANCIA_ASSIST = 50;     // distância a que o drone acompanha o jogador (px)
@@ -117,7 +117,9 @@ export default class SmartDrone extends Phaser.GameObjects.Sprite {
     this.etiqueta.setPosition(this.x, this.y - 28);
   }
 
-  // Prioridade das transições: ASSIST > EXTINGUISH > PATROL
+  // Prioridade das transições: RECHARGING > ASSIST > EXTINGUISH > PATROL
+  // O ASSIST (depois de F) só termina quando o tempo mínimo acabou E já não há
+  // fogos no raio de proteção do jogador; ou antes, se a bateria esgotar (RECHARGING)
   decidirEstado(tempo, jogador, fogos) {
     if (this.estado === ESTADOS.RECHARGING) {
       // Só sai quando passou o tempo mínimo e a bateria chegou ao limiar
@@ -127,7 +129,9 @@ export default class SmartDrone extends Phaser.GameObjects.Sprite {
       this.assistAte = 0; // a chamada pendente perde-se
       return ESTADOS.RECHARGING;
     }
-    if (tempo < this.assistAte || jogador.saude < this.limiteSaudeBaixa) {
+    const fogoPerto = this.fogoMaisPerto(jogador, fogos, this.raioProtecao);
+    const continuaAssist = this.estado === ESTADOS.ASSIST && fogoPerto;
+    if (tempo < this.assistAte || jogador.saude < this.limiteSaudeBaixa || continuaAssist) {
       return ESTADOS.ASSIST;
     }
     this.alvoFogo = this.fogoMaisPerto(this, fogos, this.raioDeteccao);
@@ -168,20 +172,30 @@ export default class SmartDrone extends Phaser.GameObjects.Sprite {
     }
   }
 
-  // Acompanha o jogador, apaga fogos próximos e recarrega-lhe o oxigénio
+  // Apaga com prioridade o fogo mais perto do jogador (raio de proteção); sem fogos,
+  // acompanha o jogador. Junto dele recarrega-lhe o oxigénio e cura-o
   executarAssist(delta, jogador, fogos) {
     const segundos = delta / 1000;
+    const perigo = this.fogoMaisPerto(jogador, fogos, this.raioProtecao);
     const dist = Phaser.Math.Distance.Between(this.x, this.y, jogador.x, jogador.y);
-    if (dist > DISTANCIA_ASSIST) {
+
+    if (perigo) {
+      // Voa até ao fogo e apaga-o; o jogador continua a ser apoiado se estiver perto
+      if (Phaser.Math.Distance.Between(this.x, this.y, perigo.x, perigo.y) > DISTANCIA_EXTINCAO) {
+        this.irPara(perigo.x, perigo.y);
+      } else {
+        this.body.setVelocity(0, 0);
+        this.apagarFogo(perigo, VELOCIDADE_EXTINCAO * segundos);
+      }
+    } else if (dist > DISTANCIA_ASSIST) {
       this.irPara(jogador.x, jogador.y);
     } else {
       this.body.setVelocity(0, 0);
+    }
+
+    if (dist <= DISTANCIA_ASSIST * 2) {
       jogador.oxigenio = Math.min(100, jogador.oxigenio + RECARGA_OXIGENIO * segundos);
       jogador.saude = Math.min(100, jogador.saude + CURA_ASSIST * segundos);
-    }
-    const perigo = this.fogoMaisPerto(jogador, fogos, this.raioProtecao);
-    if (perigo) {
-      this.apagarFogo(perigo, VELOCIDADE_EXTINCAO * segundos);
     }
   }
 
