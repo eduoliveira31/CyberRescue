@@ -68,6 +68,12 @@ export default class FogOfWar {
 
   // Chamar a cada frame com as fontes de visão
   atualizar(socorrista, drone) {
+    // Com o drone sem bateria (fatorVisao < 1) a telemetria encolhe
+    const raio = RAIO_DRONE * (drone.fatorVisao ?? 1);
+    if (raio !== this.raioDrone) {
+      this.raioDrone = raio;
+      this.borrachaDrone.setScale((raio * 2) / 256);
+    }
     const fontes = [
       [this.borrachaSocorrista, socorrista.x, socorrista.y],
       [this.borrachaDrone, drone.x, drone.y]

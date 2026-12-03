@@ -12,7 +12,8 @@ import Victim from '../classes/Victim.js';
 import HazardFire from '../classes/HazardFire.js';
 import HUD from '../classes/HUD.js';
 import FogOfWar from '../classes/FogOfWar.js';
-import { NIVEIS, TAM_TILE } from '../data/levels.js';
+import { NIVEIS, TAM_TILE, validarNivel } from '../data/levels.js';
+import { explosao, textoFlutuante } from '../efeitos.js';
 
 // === PARÂMETROS CONFIGURÁVEIS ===
 // (O dano do fogo por contacto está em levels.js -> danoFogo; o intervalo entre
@@ -21,6 +22,11 @@ import { NIVEIS, TAM_TILE } from '../data/levels.js';
 const RAIO_CONTACTO_JOGADOR = 14; // "raio" do socorrista para colidir com o fogo (px)
 const DURACAO_AVISO_NIVEL = 2200; // tempo do aviso inicial do nível (ms)
 const ATRASO_MUDANCA_NIVEL = 2300; // espera antes de passar ao nível seguinte (ms)
+// (O tempo limite de cada nível está em levels.js -> tempoLimite)
+const BONUS_TEMPO_VITIMA = 15;    // segundos acrescentados ao relógio por cada vítima resgatada
+const CURA_VITIMA = 10;           // HP devolvidos ao socorrista por cada vítima resgatada
+const MAX_FOGOS = 8;              // máximo de fogos em simultâneo no mapa (limita a propagação)
+const DISTANCIA_MIN_SPAWN_JOGADOR = 60; // um fogo novo nunca nasce mais perto do jogador que isto (px)
 // === FIM DOS PARÂMETROS ===
 
 // Converte [coluna, linha] no centro do tile em píxeis
@@ -54,17 +60,18 @@ export default class GameScene extends Phaser.Scene {
       return new Victim(this, x, y);
     });
     this.totalNivel = this.vitimas.length;
-    this.fogos = this.nivel.fogos.map((p) => {
-      const { x, y } = centro(p);
-      const fogo = new HazardFire(this, x, y);
-      fogo.dano = this.nivel.danoFogo;
-      return fogo;
-    });
+    // Fogos: barreiras sólidas, agrupadas para o collider com o socorrista
+    validarNivel(this.nivel).forEach((erro) => console.warn(`Nível ${this.nivel.id}: ${erro}`));
+    this.grupoFogos = this.physics.add.staticGroup();
+    this.fogos = this.nivel.fogos.map((p) => this.criarFogo(centro(p).x, centro(p).y));
+    this.tempoRestante = this.nivel.tempoLimite; // segundos de missão
 
     // O jogador começa cada nível com a saúde e o oxigénio cheios
     const inicio = centro(this.nivel.jogador);
     this.jogador = new Rescuer(this, inicio.x, inicio.y);
     this.physics.add.collider(this.jogador, this.paredes);
+    // Os fogos bloqueiam o socorrista; o drone voa e não tem collider com eles
+    this.physics.add.collider(this.jogador, this.grupoFogos);
 
     // O drone voa, por isso não colide com as paredes
     const posDrone = centro(this.nivel.drone);
@@ -82,6 +89,35 @@ export default class GameScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.ambiente.stop());
 
     this.mostrarAviso(`Nível ${this.nivel.id}: ${this.nivel.nome}`, DURACAO_AVISO_NIVEL);
+  }
+
+  // Cria um foco de incêndio sólido (dano por contacto definido no nível)
+  criarFogo(x, y) {
+    const fogo = new HazardFire(this, x, y);
+    fogo.dano = this.nivel.danoFogo;
+    this.grupoFogos.add(fogo);
+    return fogo;
+  }
+
+  // PROPAGAÇÃO: faz nascer um novo fogo num tile de chão livre adjacente ao de origem.
+  // Respeita MAX_FOGOS e nunca escolhe paredes, tiles com fogo ou vítima, nem perto do jogador
+  propagarFogo(origem) {
+    if (this.fogos.length >= MAX_FOGOS) return;
+    const c0 = Math.floor(origem.x / TAM_TILE);
+    const l0 = Math.floor(origem.y / TAM_TILE);
+    const tileDe = (e) => [Math.floor(e.x / TAM_TILE), Math.floor(e.y / TAM_TILE)];
+    const livres = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dc, dl]) => [c0 + dc, l0 + dl]).filter(([c, l]) => {
+      if (!this.nivel.mapa[l] || this.nivel.mapa[l][c] !== '.') return false;
+      const { x, y } = centro([c, l]);
+      if (Phaser.Math.Distance.Between(x, y, this.jogador.x, this.jogador.y) < DISTANCIA_MIN_SPAWN_JOGADOR) return false;
+      const ocupado = (e) => { const [ce, le] = tileDe(e); return ce === c && le === l; };
+      return !this.fogos.some(ocupado) && !this.vitimas.some(ocupado);
+    });
+    if (livres.length === 0) return;
+    const { x, y } = centro(Phaser.Utils.Array.GetRandom(livres));
+    this.fogos.push(this.criarFogo(x, y));
+    explosao(this, x, y, [0xed8936, 0xf56565, 0xfaf089], 14);
+    textoFlutuante(this, x, y - 14, 'FOGO ALASTRA!', '#ed8936');
   }
 
   // Desenha o chão e as paredes do nível com os tiles pixel-art (32x32 ampliados para 40x40)
@@ -143,11 +179,21 @@ export default class GameScene extends Phaser.Scene {
 
     // Resgatar vítimas (tecla E)
     const pontosResgate = this.jogador.tentarResgatar(this.vitimas);
-    if (pontosResgate > 0) this.sound.play('resgate', { volume: 0.7 });
+    if (pontosResgate > 0) {
+      this.sound.play('resgate', { volume: 0.7 });
+      // Recompensa por vítima: mais tempo no relógio e um pouco de saúde
+      this.tempoRestante += BONUS_TEMPO_VITIMA;
+      this.jogador.curar(CURA_VITIMA);
+      textoFlutuante(this, this.jogador.x, this.jogador.y - 30, `+${BONUS_TEMPO_VITIMA}s  +${CURA_VITIMA} HP`, '#4fd1c5');
+    }
     this.pontuacao += pontosResgate;
+    this.tempoRestante = Math.max(0, this.tempoRestante - delta / 1000);
     this.vitimas = this.vitimas.filter((v) => v.active);
     this.fogos = this.fogos.filter((f) => f.active);
     this.salvasNivel = this.totalNivel - this.vitimas.length;
+
+    // Propagação: cada fogo que arde demasiado tempo alastra a um tile vizinho
+    [...this.fogos].forEach((f) => { if (f.atualizarPropagacao(delta)) this.propagarFogo(f); });
 
     // Partículas dos fogos e indicador "[E] Resgatar" das vítimas ao alcance
     this.fogos.forEach((f) => f.emitir(delta));
@@ -168,13 +214,16 @@ export default class GameScene extends Phaser.Scene {
       saude: this.jogador.saude,
       oxigenio: this.jogador.oxigenio,
       estadoDrone: this.drone.estado,
-      nivel: `Nível ${this.nivel.id}: ${this.nivel.nomeCurto}`
+      bateria: this.drone.bateria,
+      tempo: this.tempoRestante,
+      nivel: `N${this.nivel.id} ${this.nivel.nomeCurto}`
     });
 
     this.hud.atualizarMinimapa(tempo, this.jogador, this.drone, this.vitimas, this.fogos,
       this.nevoeiro.raioSocorrista, this.nevoeiro.raioDrone);
 
     if (this.jogador.estaMorto()) this.terminar(false);
+    else if (this.tempoRestante <= 0 && this.vitimas.length > 0) this.terminar(false, 'tempo');
     else if (this.vitimas.length === 0) this.concluirNivel();
   }
 
@@ -199,11 +248,12 @@ export default class GameScene extends Phaser.Scene {
     });
   }
 
-  terminar(vitoria) {
+  terminar(vitoria, motivo) {
     if (this.terminado) return;
     this.terminado = true;
     this.scene.start('GameOverScene', {
       vitoria,
+      motivo,
       pontuacao: this.pontuacao,
       salvas: this.salvasAnteriores + this.salvasNivel,
       total: this.totalGlobal,

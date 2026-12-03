@@ -8,12 +8,14 @@
 const COR_ESTADO = {
   PATROL: '#4fd1c5',
   EXTINGUISH: '#ed8936',
-  ASSIST: '#b794f4'
+  ASSIST: '#b794f4',
+  RECHARGING: '#fc8181'
 };
 
 // === PARÂMETROS CONFIGURÁVEIS ===
 const MM_ESCALA = 6; // minimapa: píxeis por tile (canto inferior direito)
 const SAUDE_CRITICA = 0.3; // abaixo desta fração a barra pulsa e surge o aviso
+const TEMPO_CRITICO = 15;  // segundos abaixo dos quais o relógio fica vermelho a pulsar
 // === FIM DOS PARÂMETROS ===
 
 
@@ -28,30 +30,39 @@ export default class HUD {
     fundo.fillStyle(0x07121a, 0.88).fillRect(0, 0, 800, 44);
     fundo.lineStyle(2, 0x4fd1c5, 0.9).lineBetween(0, 44, 800, 44);
     fundo.lineStyle(1, 0x4fd1c5, 0.3);
-    [176, 268, 372, 560, 678].forEach((x) => fundo.lineBetween(x, 6, x, 38));
+    [168, 240, 308, 376, 510, 604, 716].forEach((x) => fundo.lineBetween(x, 6, x, 38));
 
     // Bloco 1: saúde (barra com gradiente) e oxigénio
     scene.add.text(10, 3, 'SAÚDE', rot).setDepth(101);
-    this.textoSaude = scene.add.text(166, 3, '', { ...rot, color: '#ffffff' }).setOrigin(1, 0).setDepth(101);
+    this.textoSaude = scene.add.text(158, 3, '', { ...rot, color: '#ffffff' }).setOrigin(1, 0).setDepth(101);
     this.barras = scene.add.graphics().setDepth(101);
 
     // Bloco 2: vítimas com ícone
-    scene.add.text(186, 3, 'VÍTIMAS', rot).setDepth(101);
-    scene.add.sprite(197, 28, 'vitima', 0).setScale(0.6).setDepth(101);
-    this.textoVitimas = scene.add.text(214, 17, '', val).setDepth(101);
+    scene.add.text(178, 3, 'VÍTIMAS', rot).setDepth(101);
+    scene.add.sprite(189, 28, 'vitima', 0).setScale(0.6).setDepth(101);
+    this.textoVitimas = scene.add.text(206, 17, '', val).setDepth(101);
 
     // Bloco 3: pontuação
-    scene.add.text(278, 3, 'PONTOS', rot).setDepth(101);
-    this.textoPontos = scene.add.text(278, 17, '', val).setDepth(101);
+    scene.add.text(250, 3, 'PONTOS', rot).setDepth(101);
+    this.textoPontos = scene.add.text(250, 17, '', val).setDepth(101);
 
-    // Bloco 4: local / nível
-    scene.add.text(382, 3, 'LOCAL', rot).setDepth(101);
-    this.textoNivel = scene.add.text(382, 19, '', { ...val, fontSize: '10px', color: '#faf089' }).setDepth(101);
+    // Bloco 4: tempo restante da missão (fica vermelho e a pulsar nos últimos segundos)
+    scene.add.text(318, 3, 'TEMPO', rot).setDepth(101);
+    this.textoTempo = scene.add.text(318, 17, '', val).setDepth(101);
 
-    // Bloco 5: badge do estado do drone
-    scene.add.text(570, 3, 'DRONE', rot).setDepth(101);
+    // Bloco 5: local / nível
+    scene.add.text(386, 3, 'LOCAL', rot).setDepth(101);
+    this.textoNivel = scene.add.text(386, 19, '', { ...val, fontSize: '10px', color: '#faf089' }).setDepth(101);
+
+    // Bloco 6: bateria do drone (barra + percentagem)
+    scene.add.text(520, 3, 'BATERIA', rot).setDepth(101);
+    this.textoBateria = scene.add.text(594, 3, '', { ...rot, color: '#ffffff' }).setOrigin(1, 0).setDepth(101);
+    this.barraBateria = scene.add.graphics().setDepth(101);
+
+    // Bloco 7: badge do estado do drone
+    scene.add.text(614, 3, 'DRONE', rot).setDepth(101);
     this.badge = scene.add.graphics().setDepth(101);
-    this.textoDrone = scene.add.text(622, 25, '', { ...val, fontSize: '12px', color: '#07121a' })
+    this.textoDrone = scene.add.text(663, 25, '', { ...val, fontSize: '12px', color: '#07121a' })
       .setOrigin(0.5).setDepth(102);
     this.estadoAnterior = null;
     // Aviso discreto de saúde crítica
@@ -61,7 +72,7 @@ export default class HUD {
     }).setOrigin(0.5).setDepth(101).setVisible(false);
 
     // Botão de som (clicável ou tecla M)
-    this.textoSom = scene.add.text(740, 22, '', { ...val, fontSize: '13px' })
+    this.textoSom = scene.add.text(758, 22, '', { ...val, fontSize: '12px' })
       .setOrigin(0.5).setDepth(101).setInteractive({ useHandCursor: true });
     this.textoSom.on('pointerdown', () => this.alternarSom());
     scene.input.keyboard.on('keydown-M', () => this.alternarSom());
@@ -170,13 +181,13 @@ export default class HUD {
     g.fillStyle(0x63b3ed, 1).fillCircle(this.mmX + jogador.x * k, this.mmY + jogador.y * k, 3);
   }
 
-  atualizar({ pontos, salvas, restantes, saude, oxigenio, estadoDrone, nivel }) {
+  atualizar({ pontos, salvas, restantes, saude, oxigenio, estadoDrone, nivel, bateria = 100, tempo = 0 }) {
     // Gradiente verde -> amarelo -> vermelho consoante a vida
     const f = Phaser.Math.Clamp(saude / 100, 0, 1);
     const [de, para, t] = f > 0.5 ? [0xecc94b, 0x48bb78, (f - 0.5) * 2] : [0xf56565, 0xecc94b, f * 2];
     const m = Phaser.Display.Color.Interpolate.ColorWithColor(
       Phaser.Display.Color.ValueToColor(de), Phaser.Display.Color.ValueToColor(para), 100, t * 100);
-    if (!this.barras || !this.textoVitimas || !this.textoPontos || !this.textoNivel || !this.textoDrone) return;
+    if (!this.barras || !this.textoVitimas || !this.textoPontos || !this.textoNivel || !this.textoDrone || !this.textoTempo) return;
     this.barras.clear();
     const critico = f < SAUDE_CRITICA;
     const pulso = 0.5 + 0.5 * Math.sin(this.cena.time.now / 120);
@@ -192,10 +203,27 @@ export default class HUD {
     this.textoPontos.setText(`${pontos}`);
     this.textoNivel.setText(nivel || '');
 
+    // Tempo restante em mm:ss; abaixo de TEMPO_CRITICO segundos pulsa a vermelho
+    const seg = Math.ceil(tempo);
+    this.textoTempo.setText(`${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`)
+      .setColor(seg <= TEMPO_CRITICO ? '#fc8181' : '#ffffff')
+      .setAlpha(seg <= TEMPO_CRITICO ? 0.6 + 0.4 * pulso : 1);
+
+    // Bateria do drone: verde-água > 40%, laranja > 15%, vermelha (a pulsar) abaixo disso
+    const fb = Phaser.Math.Clamp(bateria / 100, 0, 1);
+    const recarregar = estadoDrone === 'RECHARGING';
+    const corBat = recarregar ? Phaser.Display.Color.GetColor(150 + 105 * pulso, 40, 40)
+      : (fb > 0.4 ? 0x4fd1c5 : (fb > 0.15 ? 0xed8936 : 0xf56565));
+    this.barraBateria.clear();
+    this.barraBateria.fillStyle(0x1a2b33, 1).fillRect(520, 17, 74, 10);
+    this.barraBateria.fillStyle(corBat, 1).fillRect(520, 17, 74 * fb, 10);
+    this.barraBateria.lineStyle(1, 0x4fd1c5, 0.5).strokeRect(520, 17, 74, 10);
+    this.textoBateria.setText(`${Math.round(bateria)}%`);
+
     if (estadoDrone !== this.estadoAnterior) {
       this.estadoAnterior = estadoDrone;
       const cor = Phaser.Display.Color.HexStringToColor(COR_ESTADO[estadoDrone] || '#ffffff').color;
-      this.badge.clear().fillStyle(cor, 1).fillRoundedRect(570, 15, 104, 20, 5);
+      this.badge.clear().fillStyle(cor, 1).fillRoundedRect(614, 15, 98, 20, 5);
       this.textoDrone.setText(`[${estadoDrone}]`);
     }
   }

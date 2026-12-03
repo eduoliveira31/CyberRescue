@@ -108,6 +108,11 @@ export default class Rescuer extends Phaser.GameObjects.Sprite {
     textoFlutuante(this.scene, this.x, this.y - 10, `-${quantidade} HP`, '#fc8181');
   }
 
+  // Recupera saúde (sem ultrapassar o máximo), por exemplo ao resgatar uma vítima
+  curar(quantidade) {
+    this.saude = Math.min(SAUDE_MAX, this.saude + quantidade);
+  }
+
   estaMorto() {
     return this.saude <= 0;
   }

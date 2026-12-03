@@ -2,6 +2,8 @@
  * CLASSE: HazardFire
  * Foco de incêndio: fere o socorrista por contacto (dano definido no nível),
  * emite fumo e faíscas e vai encolhendo à medida que o drone o apaga.
+ * É também uma barreira sólida (corpo estático imóvel) que bloqueia o socorrista
+ * até ser extinto, e, se ficar demasiado tempo aceso, alastra a um tile vizinho.
  */
 
 import { particula } from '../efeitos.js';
@@ -10,6 +12,8 @@ import { particula } from '../efeitos.js';
 const ESCALA_BASE = 1.3;     // tamanho do sprite com o fogo na intensidade máxima
 const INTENSIDADE_MAX = 100; // intensidade inicial (chega a 0 quando é apagado)
 const RAIO_PERIGO = 20;      // raio de dano com intensidade máxima (px)
+const TAMANHO_BLOQUEIO = 40; // lado do corpo sólido (px): igual a um tile, tapa um corredor de 1 tile
+const TEMPO_PROPAGACAO = 20000; // ms que um fogo pode arder até alastrar a um tile vizinho
 // (O dano causado é definido por nível em levels.js -> danoFogo)
 // === FIM DOS PARÂMETROS ===
 
@@ -19,12 +23,18 @@ export default class HazardFire extends Phaser.GameObjects.Sprite {
     super(scene, x, y, 'fogo', 0);
     scene.add.existing(this);
     scene.physics.add.existing(this, true);
+    // Corpo estático (imóvel) com o tamanho de um tile, centrado no fogo. Não é
+    // atualizado quando o sprite encolhe, por isso bloqueia até o fogo ser extinto
+    this.body.setSize(TAMANHO_BLOQUEIO, TAMANHO_BLOQUEIO);
+    this.body.position.set(x - TAMANHO_BLOQUEIO / 2, y - TAMANHO_BLOQUEIO / 2);
+    this.body.updateCenter();
     this.setScale(ESCALA_BASE);
     this.anims.play('fogo-arder');
 
     this.intensidade = INTENSIDADE_MAX; // chega a 0 quando o fogo é apagado
     this.dano = 10;
     this.acumulador = 0;
+    this.tempoAceso = 0; // ms desde que arde (ou desde a última propagação)
     this.etiqueta = scene.add.text(x, y - 32, 'FOGO', {
       fontFamily: 'monospace', fontSize: '11px', color: '#fbd38d'
     }).setOrigin(0.5).setDepth(5);
@@ -45,6 +55,14 @@ export default class HazardFire extends Phaser.GameObjects.Sprite {
       cor: Math.random() < 0.5 ? 0xed8936 : 0xfaf089, raio: 1.5 + Math.random(),
       vx: (Math.random() - 0.5) * 40, vy: -60 - Math.random() * 40, duracao: 600, escalaFim: 0.3, depth: 19
     });
+  }
+
+  // Conta o tempo aceso; devolve true quando chega a altura de alastrar (e reinicia a contagem)
+  atualizarPropagacao(delta) {
+    this.tempoAceso += delta;
+    if (this.tempoAceso < TEMPO_PROPAGACAO) return false;
+    this.tempoAceso = 0;
+    return true;
   }
 
   // Reduz a intensidade; devolve true se o fogo ficou extinto

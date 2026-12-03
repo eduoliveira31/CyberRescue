@@ -298,3 +298,32 @@ Acertar o layout do HUD, eliminar o erro de favicon e documentar o código para 
 - **Finalidade:** ajuste de layout, documentação e organização de parâmetros.
 - **Resultado:** código com sintaxe verificada; comportamento por confirmar no browser.
 - **Decisões tomadas:** código revisto pelo autor.
+
+## Sessão 12 — 3 de dezembro de 2026
+
+### Objetivo
+Aumentar o desafio tático: fogos como barreiras, temporizador, bateria do drone e propagação do fogo.
+
+### Atividades realizadas
+- `HazardFire.js`: corpo sólido imóvel de 40x40 px e contador de propagação (20 s); o dano por contacto mantém-se.
+- `GameScene.js`: collider socorrista-fogos (o drone sobrevoa), propagação para tiles livres com máximo de 8 fogos, relógio de missão com +15 s e +10 HP por vítima.
+- `SmartDrone.js`: bateria 0-100% e quarto estado `RECHARGING` (6 s, imóvel, visão reduzida via `FogOfWar.js`).
+- `HUD.js`: blocos TEMPO e BATERIA e novo alinhamento da barra superior; `levels.js`: `tempoLimite` (90 s / 120 s) e `validarNivel()`; `GameOverScene.js`: "TEMPO ESGOTADO".
+
+### Problemas
+- A barra superior não tinha espaço para os novos indicadores.
+- Os fogos sólidos podiam isolar vítimas ou o jogador.
+
+### Soluções
+- Blocos reorganizados e nome do local abreviado (ex.: "N2 Praça da República").
+- Verificação por BFS (sem fogos) nos dois níveis e novos fogos nunca nascem perto do jogador nem em cima de vítimas.
+
+### Decisões
+- Valores configuráveis em constantes no topo de cada ficheiro e documentados no guia local.
+- Durante o `RECHARGING` a tecla F é ignorada.
+
+### Declaração de Utilização de IA
+- **Ferramenta usada:** Claude Code (modelo Sonnet 5.5).
+- **Finalidade:** implementar as novas mecânicas de desafio e atualizar a documentação.
+- **Resultado:** sintaxe e validação dos mapas verificadas em Node; comportamento por testar no browser.
+- **Decisões tomadas:** código revisto pelo autor; parâmetros ajustáveis.

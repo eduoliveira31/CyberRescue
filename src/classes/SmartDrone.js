@@ -1,7 +1,7 @@
 /*
  * CLASSE: SmartDrone (autonomia partilhada)
  * O drone age sozinho através de uma Máquina de Estados Finitos (PATROL,
- * EXTINGUISH, ASSIST) mas colabora com o humano: o jogador pode chamá-lo (F) e
+ * EXTINGUISH, ASSIST, RECHARGING) mas colabora com o humano: o jogador pode chamá-lo (F) e
  * a sua telemetria alimenta o Fog of War e o minimapa.
  */
 
@@ -20,24 +20,36 @@ const RECARGA_OXIGENIO = 15;     // oxigénio dado ao jogador por segundo em ASS
 const CURA_ASSIST = 4;           // saúde dada ao jogador por segundo em ASSIST
 const PONTOS_FOGO = 25;          // pontos por cada fogo extinto pelo drone
 const INTERVALO_SOM_EXTINTOR = 350; // ms entre sons do extintor
+// --- Bateria ---
+const BATERIA_MAX = 100;         // bateria inicial/máxima (%)
+const CONSUMO_EXTINCAO = 6;      // % consumida por segundo ao apagar um fogo
+const CONSUMO_ASSIST = 3;        // % consumida por segundo em ASSIST (além da extinção)
+const RECARGA_PATROL = 4;        // % recuperada por segundo em PATROL (lenta)
+const DURACAO_RECARGA = 6000;    // ms em RECHARGING (imóvel até recuperar BATERIA_RETOMAR)
+const BATERIA_RETOMAR = 40;      // % a atingir para sair de RECHARGING (recarga linear nos 6 s)
+const FATOR_VISAO_RECARGA = 0.4; // fração do raio de telemetria durante RECHARGING
 // === FIM DOS PARÂMETROS ===
 
 // MÁQUINA DE ESTADOS FINITOS (FSM) do drone:
 //   PATROL     - percorre os pontos de patrulha do nível (estado por defeito)
 //   EXTINGUISH - voa até ao fogo detetado e apaga-o
 //   ASSIST     - segue o jogador, recarrega-lhe oxigénio/saúde e apaga fogos junto dele
-// Prioridade das transições: ASSIST > EXTINGUISH > PATROL
+//   RECHARGING - bateria a 0%: fica imóvel, com visão reduzida, até chegar a 40%
+// Prioridade das transições: RECHARGING > ASSIST > EXTINGUISH > PATROL
+// (EXTINGUISH e ASSIST gastam bateria; PATROL recarrega-a lentamente)
 export const ESTADOS = {
   PATROL: 'PATROL',
   EXTINGUISH: 'EXTINGUISH',
-  ASSIST: 'ASSIST'
+  ASSIST: 'ASSIST',
+  RECHARGING: 'RECHARGING'
 };
 
 // Cor aplicada ao sprite conforme o estado
 const CORES = {
   PATROL: 0xffffff,
   EXTINGUISH: 0xffb27a,
-  ASSIST: 0xc9a8ff
+  ASSIST: 0xc9a8ff,
+  RECHARGING: 0x718096
 };
 
 export default class SmartDrone extends Phaser.GameObjects.Sprite {
@@ -60,6 +72,9 @@ export default class SmartDrone extends Phaser.GameObjects.Sprite {
     this.duracaoChamada = DURACAO_CHAMADA;  // quanto tempo dura o ASSIST após tecla F
     this.assistAte = 0;
     this.alvoFogo = null;
+    this.bateria = BATERIA_MAX;  // percentagem de bateria (0 a 100)
+    this.fatorVisao = 1;         // multiplicador do raio de telemetria (lido pelo FogOfWar)
+    this.recargaAte = 0;         // instante em que acaba o período mínimo de RECHARGING
 
     this.etiqueta = scene.add.text(x, y - 28, this.estado, {
       fontFamily: 'monospace', fontSize: '12px', color: '#ffffff',
@@ -72,27 +87,46 @@ export default class SmartDrone extends Phaser.GameObjects.Sprite {
     this.tempoAtual = tempo;
     if (jogador.pedidoAjuda) {
       jogador.pedidoAjuda = false;
-      this.assistAte = tempo + this.duracaoChamada;
+      if (this.estado === ESTADOS.RECHARGING) {
+        textoFlutuante(this.scene, this.x, this.y - 20, 'SEM BATERIA', '#fc8181');
+      } else {
+        this.assistAte = tempo + this.duracaoChamada;
+      }
     }
 
     this.mudarEstado(this.decidirEstado(tempo, jogador, fogos));
+    const segundos = delta / 1000;
 
     switch (this.estado) {
+      case ESTADOS.RECHARGING:
+        this.executarRecharging(segundos);
+        break;
       case ESTADOS.ASSIST:
+        this.bateria -= CONSUMO_ASSIST * segundos;
         this.executarAssist(delta, jogador, fogos);
         break;
       case ESTADOS.EXTINGUISH:
         this.executarExtinguish(delta);
         break;
       default:
+        this.bateria = Math.min(BATERIA_MAX, this.bateria + RECARGA_PATROL * segundos);
         this.executarPatrol();
     }
+    this.bateria = Phaser.Math.Clamp(this.bateria, 0, BATERIA_MAX);
 
     this.etiqueta.setPosition(this.x, this.y - 28);
   }
 
   // Prioridade das transições: ASSIST > EXTINGUISH > PATROL
   decidirEstado(tempo, jogador, fogos) {
+    if (this.estado === ESTADOS.RECHARGING) {
+      // Só sai quando passou o tempo mínimo e a bateria chegou ao limiar
+      if (tempo < this.recargaAte || this.bateria < BATERIA_RETOMAR) return ESTADOS.RECHARGING;
+    } else if (this.bateria <= 0) {
+      this.recargaAte = tempo + DURACAO_RECARGA;
+      this.assistAte = 0; // a chamada pendente perde-se
+      return ESTADOS.RECHARGING;
+    }
     if (tempo < this.assistAte || jogador.saude < this.limiteSaudeBaixa) {
       return ESTADOS.ASSIST;
     }
@@ -103,6 +137,7 @@ export default class SmartDrone extends Phaser.GameObjects.Sprite {
   mudarEstado(novo) {
     if (novo === this.estado) return;
     this.estado = novo;
+    this.fatorVisao = novo === ESTADOS.RECHARGING ? FATOR_VISAO_RECARGA : 1;
     this.setTint(CORES[novo]);
     this.etiqueta.setText(novo);
   }
@@ -114,6 +149,12 @@ export default class SmartDrone extends Phaser.GameObjects.Sprite {
     } else {
       this.irPara(alvo.x, alvo.y);
     }
+  }
+
+  // Imóvel a recuperar bateria de 0% a BATERIA_RETOMAR em DURACAO_RECARGA ms
+  executarRecharging(segundos) {
+    this.body.setVelocity(0, 0);
+    this.bateria += (BATERIA_RETOMAR / (DURACAO_RECARGA / 1000)) * segundos;
   }
 
   executarExtinguish(delta) {
@@ -148,6 +189,7 @@ export default class SmartDrone extends Phaser.GameObjects.Sprite {
   apagarFogo(fogo, quantidade) {
     const { x, y } = fogo;
     jato(this.scene, this.x, this.y + 6, x, y);
+    this.bateria -= CONSUMO_EXTINCAO * (quantidade / VELOCIDADE_EXTINCAO); // gasto proporcional ao tempo a apagar
     this.tocarExtintor();
     if (fogo.apagar(quantidade)) {
       this.scene.pontuacao += PONTOS_FOGO;

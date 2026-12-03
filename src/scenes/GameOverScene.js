@@ -19,6 +19,7 @@ export default class GameOverScene extends Phaser.Scene {
     this.total = dados && dados.total ? dados.total : 0;
     this.nivel = dados && dados.nivel ? dados.nivel : 1;
     this.duracao = dados && dados.duracao ? dados.duracao : 0;
+    this.tempoEsgotado = !!(dados && dados.motivo === 'tempo');
   }
 
   create() {
@@ -30,7 +31,7 @@ export default class GameOverScene extends Phaser.Scene {
     painel(this, 140, 50, 520, 500, cor);
     this.add.text(400, 85, 'RELATÓRIO DE MISSÃO', { fontFamily: FONTE, fontSize: '18px', color: '#a0d8d0' }).setOrigin(0.5);
     this.add.rectangle(400, 140, 460, 60, cor, 0.18).setStrokeStyle(2, cor);
-    this.add.text(400, 140, this.vitoria ? 'MISSÃO CONCLUÍDA' : 'FALHA NA MISSÃO', {
+    this.add.text(400, 140, this.vitoria ? 'MISSÃO CONCLUÍDA' : (this.tempoEsgotado ? 'TEMPO ESGOTADO' : 'FALHA NA MISSÃO'), {
       fontFamily: FONTE, fontSize: '36px', color: corTxt, fontStyle: 'bold'
     }).setOrigin(0.5);
 
