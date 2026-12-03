@@ -82,7 +82,7 @@ export default class HUD {
     const baixo = scene.add.graphics().setDepth(100);
     baixo.fillStyle(0x07121a, 0.8).fillRect(0, 582, 800, 18);
     baixo.lineStyle(1, 0x4fd1c5, 0.5).lineBetween(0, 582, 800, 582);
-    scene.add.text(400, 591, 'E: Resgatar   |   F: Chamar Drone   |   M: Mute   |   ESC: Abortar', {
+    scene.add.text(400, 591, 'E: Resgatar / Apagar   |   F: Chamar Drone   |   M: Mute   |   ESC: Abortar', {
       fontFamily: 'monospace', fontSize: '11px', color: '#8fb5b0'
     }).setOrigin(0.5).setDepth(101);
 

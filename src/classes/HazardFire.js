@@ -35,6 +35,11 @@ export default class HazardFire extends Phaser.GameObjects.Sprite {
     this.dano = 10;
     this.acumulador = 0;
     this.tempoAceso = 0; // ms desde que arde (ou desde a última propagação)
+    // Indicador discreto que aparece quando o socorrista pode apagar este fogo com [E]
+    this.indicador = scene.add.text(x, y - 46, '[E] Apagar', {
+      fontFamily: 'monospace', fontSize: '10px', color: '#ffffff',
+      backgroundColor: '#c05621', padding: { x: 3, y: 1 }
+    }).setOrigin(0.5).setDepth(21).setVisible(false);
     this.etiqueta = scene.add.text(x, y - 32, 'FOGO', {
       fontFamily: 'monospace', fontSize: '11px', color: '#fbd38d'
     }).setOrigin(0.5).setDepth(5);
@@ -55,6 +60,11 @@ export default class HazardFire extends Phaser.GameObjects.Sprite {
       cor: Math.random() < 0.5 ? 0xed8936 : 0xfaf089, raio: 1.5 + Math.random(),
       vx: (Math.random() - 0.5) * 40, vy: -60 - Math.random() * 40, duracao: 600, escalaFim: 0.3, depth: 19
     });
+  }
+
+  // Mostra/esconde o indicador "[E] Apagar"
+  mostrarIndicador(visivel) {
+    this.indicador.setVisible(visivel);
   }
 
   // Conta o tempo aceso; devolve true quando chega a altura de alastrar (e reinicia a contagem)
@@ -83,6 +93,7 @@ export default class HazardFire extends Phaser.GameObjects.Sprite {
 
   destroy(fromScene) {
     if (this.etiqueta) this.etiqueta.destroy();
+    if (this.indicador) this.indicador.destroy();
     super.destroy(fromScene);
   }
 }

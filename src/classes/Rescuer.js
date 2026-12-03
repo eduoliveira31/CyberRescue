@@ -5,7 +5,7 @@
  * invulnerabilidade temporária e o resgate de vítimas (tecla E).
  */
 
-import { efeitoDano, textoFlutuante } from '../efeitos.js';
+import { efeitoDano, textoFlutuante, jato } from '../efeitos.js';
 
 // === PARÂMETROS CONFIGURÁVEIS ===
 const SAUDE_MAX = 100;        // saúde inicial/máxima do socorrista
@@ -15,6 +15,10 @@ const RAIO_RESGATE = 50;      // distância máxima para resgatar uma vítima (p
 const INVULNERAVEL_MS = 700;  // intervalo mínimo entre danos (ms)
 const GASTO_OXIGENIO = 0.8;   // oxigénio perdido por segundo
 const DANO_SEM_OXIGENIO = 3;  // saúde perdida por segundo sem oxigénio
+const RAIO_EXTINCAO = 60;     // distância máxima ao fogo para o apagar à mão (px, centro a centro)
+const VELOCIDADE_EXTINCAO_MANUAL = 25; // intensidade removida por segundo com [E] premido (100 = ~4 s;
+                                       // o drone faz 40/s = 2,5 s, por isso continua a ser mais rápido)
+const INTERVALO_SOM_EXTINTOR = 350;    // ms entre sons do extintor manual
 // === FIM DOS PARÂMETROS ===
 
 // Socorrista controlado pelo jogador (teclas WASD/setas; E resgata; F chama o drone)
@@ -32,6 +36,7 @@ export default class Rescuer extends Phaser.GameObjects.Sprite {
     this.raioResgate = RAIO_RESGATE;
     this.pedidoAjuda = false; // marcado quando o jogador prime F
     this.invulneravelAte = 0;
+    this.proximoSomExtintor = 0;
 
     this.cursores = scene.input.keyboard.createCursorKeys();
     this.teclas = scene.input.keyboard.addKeys('W,A,S,D,E,F');
@@ -84,19 +89,39 @@ export default class Rescuer extends Phaser.GameObjects.Sprite {
     this.etiqueta.setPosition(this.x, this.y - 24);
   }
 
-  // Tecla E: resgata a vítima mais próxima dentro do raio; devolve os pontos ganhos
-  tentarResgatar(vitimas) {
-    if (!Phaser.Input.Keyboard.JustDown(this.teclas.E)) return 0;
-    let maisPerto = null;
-    let melhorDist = this.raioResgate;
-    vitimas.forEach((v) => {
-      const d = Phaser.Math.Distance.Between(this.x, this.y, v.x, v.y);
-      if (v.active && d <= melhorDist) {
-        melhorDist = d;
-        maisPerto = v;
+  // Tecla E: resgata a vítima mais próxima ou, se não houver vítima mais perto que um
+  // fogo, apaga-o enquanto a tecla estiver premida (mais devagar que o drone).
+  // Devolve { pontos, fogoAlvo }: pontos do resgate e o fogo apagável (para o indicador)
+  acaoE(tempo, delta, vitimas, fogos) {
+    const maisPerto = (lista, raio) => {
+      let melhor = null;
+      let melhorDist = raio;
+      lista.forEach((o) => {
+        const d = Phaser.Math.Distance.Between(this.x, this.y, o.x, o.y);
+        if (o.active && d <= melhorDist) { melhorDist = d; melhor = o; }
+      });
+      return [melhor, melhorDist];
+    };
+    const [vitima, distVitima] = maisPerto(vitimas, this.raioResgate);
+    const [fogo, distFogo] = maisPerto(fogos, RAIO_EXTINCAO);
+    // A vítima tem prioridade se estiver tão perto como o fogo ou mais
+    const fogoAlvo = fogo && !(vitima && distVitima <= distFogo) ? fogo : null;
+
+    let pontos = 0;
+    if (vitima && !fogoAlvo) {
+      if (Phaser.Input.Keyboard.JustDown(this.teclas.E)) pontos = vitima.resgatar();
+    } else if (fogoAlvo && this.teclas.E.isDown) {
+      jato(this.scene, this.x, this.y, fogoAlvo.x, fogoAlvo.y);
+      if (tempo >= this.proximoSomExtintor) {
+        this.scene.sound.play('extintor', { volume: 0.4 });
+        this.proximoSomExtintor = tempo + INTERVALO_SOM_EXTINTOR;
       }
-    });
-    return maisPerto ? maisPerto.resgatar() : 0;
+      const { x, y } = fogoAlvo;
+      if (fogoAlvo.apagar(VELOCIDADE_EXTINCAO_MANUAL * delta / 1000)) {
+        textoFlutuante(this.scene, x, y, 'FOGO APAGADO', '#4fd1c5');
+      }
+    }
+    return { pontos, fogoAlvo: fogoAlvo && fogoAlvo.active ? fogoAlvo : null };
   }
 
   receberDano(quantidade, tempo) {

@@ -39,7 +39,7 @@ export default class MenuScene extends Phaser.Scene {
     const linhas = [
       [['W', 'A', 'S', 'D'], 'Mover'],
       [['↑', '←', '↓', '→'], 'Mover (setas)'],
-      [['E'], 'Resgatar vítima'],
+      [['E'], 'Resgatar / Apagar'],
       [['F'], 'Chamar drone'],
       [['M'], 'Som ligado/mudo'],
       [['ESC'], 'Abortar missão']

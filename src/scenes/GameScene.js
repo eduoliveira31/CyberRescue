@@ -177,8 +177,8 @@ export default class GameScene extends Phaser.Scene {
     // Fusão sensorial: visão do socorrista + telemetria do drone
     this.nevoeiro.atualizar(this.jogador, this.drone);
 
-    // Resgatar vítimas (tecla E)
-    const pontosResgate = this.jogador.tentarResgatar(this.vitimas);
+    // Tecla E: resgatar a vítima mais perto ou apagar à mão o fogo adjacente
+    const { pontos: pontosResgate, fogoAlvo } = this.jogador.acaoE(tempo, delta, this.vitimas, this.fogos);
     if (pontosResgate > 0) {
       this.sound.play('resgate', { volume: 0.7 });
       // Recompensa por vítima: mais tempo no relógio e um pouco de saúde
@@ -196,7 +196,7 @@ export default class GameScene extends Phaser.Scene {
     [...this.fogos].forEach((f) => { if (f.atualizarPropagacao(delta)) this.propagarFogo(f); });
 
     // Partículas dos fogos e indicador "[E] Resgatar" das vítimas ao alcance
-    this.fogos.forEach((f) => f.emitir(delta));
+    this.fogos.forEach((f) => { f.emitir(delta); f.mostrarIndicador(f === fogoAlvo); });
     this.vitimas.forEach((v) => {
       v.mostrarIndicador(Phaser.Math.Distance.Between(this.jogador.x, this.jogador.y, v.x, v.y) <= this.jogador.raioResgate);
     });

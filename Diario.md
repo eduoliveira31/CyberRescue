@@ -356,3 +356,31 @@ Colocar os fogos como bloqueios em portas e passagens dos mapas e afinar as mec�
 - **Finalidade:** redesenhar os mapas e ajustar as mecânicas.
 - **Resultado:** sintaxe e validação dos mapas verificadas em Node; jogabilidade por testar no browser.
 - **Decisões tomadas:** código revisto pelo autor.
+
+## Sessão 14 — 3 de dezembro de 2026
+
+### Objetivo
+Permitir ao socorrista apagar fogos à mão com a tecla E, mantendo a propagação do fogo.
+
+### Atividades realizadas
+- `Rescuer.js`: `acaoE()` resgata a vítima mais perto ou apaga o fogo adjacente com E premido (25/s, mais lento que o drone).
+- `HazardFire.js`: indicador "[E] Apagar"; `GameScene.js`: ligação da ação e dos indicadores.
+- Legendas de controlos do `HUD.js` e do `MenuScene.js` passaram a "Resgatar / Apagar".
+- Propagação confirmada: continua a cada 22 s até ao máximo de 8 fogos.
+
+### Problemas
+- O exemplo de 1,5 s seria mais rápido que o drone (2,5 s).
+- O projeto não tem controlos táteis.
+
+### Soluções
+- Extinção manual de ~4 s, configurável em `VELOCIDADE_EXTINCAO_MANUAL`.
+- Botão tátil não criado; o guia local regista isso.
+
+### Decisões
+- A vítima tem prioridade sobre o fogo quando está tão perto como ele.
+
+### Declaração de Utilização de IA
+- **Ferramenta usada:** Claude Code (modelo Sonnet 5.5).
+- **Finalidade:** implementar a extinção manual e atualizar a documentação.
+- **Resultado:** sintaxe verificada em Node; comportamento por testar no browser.
+- **Decisões tomadas:** código revisto pelo autor.
