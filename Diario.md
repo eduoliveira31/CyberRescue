@@ -410,3 +410,29 @@ Corrigir a duração e o comportamento do estado ASSIST do drone ao premir F.
 - **Finalidade:** corrigir a máquina de estados do drone.
 - **Resultado:** sintaxe verificada em Node; comportamento por testar no browser.
 - **Decisões tomadas:** código revisto pelo autor.
+
+## Sessão 16 — 3 de dezembro de 2026
+
+### Objetivo
+Fazer da tecla F um interruptor ASSIST/PATROL e garantir o regresso automático do drone.
+
+### Atividades realizadas
+- `SmartDrone.js`: F com o drone em ASSIST cancela-o e volta a PATROL, com o texto flutuante "Drone em Patrulha".
+- O ASSIST dura no máximo 5 s e termina antes quando o drone está a menos de 90 px do jogador e não há fogos a 130 px.
+- Saúde baixa passou a chamar o ASSIST uma só vez, com intervalo de 10 s (`COOLDOWN_AUTO_ASSIST`).
+
+### Problemas
+- A saúde baixa voltava a forçar o ASSIST logo após sair, impedindo o regresso a PATROL.
+
+### Soluções
+- A chamada automática passou a definir o temporizador do ASSIST, com intervalo mínimo entre chamadas.
+
+### Decisões
+- O drone cura e recarrega oxigénio enquanto está perto do jogador, por isso com o jogador sem fogos por perto o ASSIST é muito curto.
+- `F` é ignorada durante o RECHARGING.
+
+### Declaração de Utilização de IA
+- **Ferramenta usada:** Claude Code (modelo Sonnet 5.5).
+- **Finalidade:** ajustar a FSM do drone e atualizar a documentação.
+- **Resultado:** sintaxe verificada em Node; comportamento por testar no browser.
+- **Decisões tomadas:** código revisto pelo autor.
