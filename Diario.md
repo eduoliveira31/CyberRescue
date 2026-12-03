@@ -327,3 +327,32 @@ Aumentar o desafio tático: fogos como barreiras, temporizador, bateria do drone
 - **Finalidade:** implementar as novas mecânicas de desafio e atualizar a documentação.
 - **Resultado:** sintaxe e validação dos mapas verificadas em Node; comportamento por testar no browser.
 - **Decisões tomadas:** código revisto pelo autor; parâmetros ajustáveis.
+
+## Sessão 13 — 3 de dezembro de 2026
+
+### Objetivo
+Colocar os fogos como bloqueios em portas e passagens dos mapas e afinar as mecânicas de dificuldade.
+
+### Atividades realizadas
+- `levels.js`: nível 1 com portas de 1 tile para cada sala e fogos nas portas; nível 2 com becos sem saída, pátio com uma entrada e canto isolado, cada um guardado por um fogo; novas rotas de patrulha.
+- `validarNivel()` passou a exigir vítimas alcançáveis sem fogos e pelo menos metade bloqueadas por fogos (`contarVitimasBloqueadas()`).
+- `HazardFire.js`: propagação a cada 22 s; `SmartDrone.js`: `RAIO_DETECAO` de 60 px para o `F` ser necessário.
+- Corpo sólido dos fogos, bateria com `RECHARGING`, temporizador e propagação já existiam da sessão anterior e foram mantidos.
+
+### Problemas
+- O drone, com deteção de 260 px, apagava sozinho os fogos das portas.
+- Algumas salas e vielas tinham várias entradas, impossíveis de bloquear com um só fogo.
+
+### Soluções
+- Deteção reduzida e patrulhas afastadas das portas.
+- Redesenho dos mapas com uma única entrada por zona guardada.
+
+### Decisões
+- Uma vítima do nível 2 fica livre para dar ritmo ao início.
+- Parâmetros documentados no guia local.
+
+### Declaração de Utilização de IA
+- **Ferramenta usada:** Claude Code (modelo Sonnet 5.5).
+- **Finalidade:** redesenhar os mapas e ajustar as mecânicas.
+- **Resultado:** sintaxe e validação dos mapas verificadas em Node; jogabilidade por testar no browser.
+- **Decisões tomadas:** código revisto pelo autor.

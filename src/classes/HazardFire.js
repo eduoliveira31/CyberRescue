@@ -13,7 +13,7 @@ const ESCALA_BASE = 1.3;     // tamanho do sprite com o fogo na intensidade máx
 const INTENSIDADE_MAX = 100; // intensidade inicial (chega a 0 quando é apagado)
 const RAIO_PERIGO = 20;      // raio de dano com intensidade máxima (px)
 const TAMANHO_BLOQUEIO = 40; // lado do corpo sólido (px): igual a um tile, tapa um corredor de 1 tile
-const TEMPO_PROPAGACAO = 20000; // ms que um fogo pode arder até alastrar a um tile vizinho
+const TEMPO_PROPAGACAO = 22000; // ms que um fogo pode arder até alastrar a um tile vizinho
 // (O dano causado é definido por nível em levels.js -> danoFogo)
 // === FIM DOS PARÂMETROS ===
 

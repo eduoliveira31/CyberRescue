@@ -9,7 +9,7 @@ import { jato, textoFlutuante } from '../efeitos.js';
 
 // === PARÂMETROS CONFIGURÁVEIS ===
 const VELOCIDADE = 130;          // velocidade de voo do drone (px/s)
-const RAIO_DETECAO = 260;        // PATROL -> EXTINGUISH: distância a que deteta fogos (px)
+const RAIO_DETECAO = 60;         // PATROL -> EXTINGUISH: distância a que deteta fogos (px)
 const RAIO_PROTECAO = 90;        // ASSIST: fogos a esta distância do jogador também são apagados (px)
 const LIMITE_SAUDE_BAIXA = 40;   // PATROL/EXTINGUISH -> ASSIST: saúde abaixo disto chama o drone sozinho
 const DURACAO_CHAMADA = 6000;    // duração do ASSIST depois de o jogador premir F (ms)
