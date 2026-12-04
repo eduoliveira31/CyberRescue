@@ -492,3 +492,30 @@ Gravar um vídeo demonstrativo de cerca de 20 segundos do jogo (Menu, Nível 1 e
 - **Finalidade:** automatizar a gravação do vídeo demonstrativo e atualizar o diário.
 - **Resultado:** vídeo de 20 s gerado e verificado visualmente (Menu, 3/3 vítimas, Nível 2).
 - **Decisões tomadas:** o autor reviu o resultado.
+
+## Sessão 19 — 4 de dezembro de 2026
+
+### Objetivo
+Refazer o vídeo demonstrativo (20 s, 1280x720, 30 fps) para mostrar claramente os dois níveis do jogo.
+
+### Atividades realizadas
+- Segmento A (~10 s): Menu, clique no botão JOGAR, Nível 1 (Setor A: Ala Administrativa) com Fog of War, chamada do drone com `F`, extinção de fogo e resgate de uma vítima com `E`.
+- Segmento B (~10 s): arranque direto do Nível 2 (Setor B: Laboratório Subterrâneo) através do gestor de cenas, com o jogador a cooperar com o drone, a apagar os fogos que bloqueiam os becos e a resgatar 2 vítimas; termina no GameOverScene (missão abortada com ESC).
+- Junção dos dois segmentos com ffmpeg em `CyberRescue_Demo.mp4` (20,2 s), na raiz e ignorado pelo Git (`*.mp4`).
+- Ficheiros e scripts temporários apagados; código do jogo intacto.
+
+### Problemas
+- Concluir o Nível 2 inteiro (5 vítimas) não cabe em 10 s.
+
+### Soluções
+- O segmento B mostra a cooperação com o drone e termina no ecrã de fim de jogo por abortar a missão, e foi acelerado cerca de 1,8x.
+
+### Decisões
+- O ecrã final mostra "Falha na missão" porque a missão foi abortada de propósito.
+- Nenhum ficheiro do jogo foi alterado.
+
+### Declaração de Utilização de IA
+- **Ferramenta usada:** Claude Code (modelo Sonnet 5.5).
+- **Finalidade:** automatizar a gravação dos dois segmentos e montar o vídeo.
+- **Resultado:** vídeo verificado visualmente (menu, Nível 1, Nível 2 e GameOverScene).
+- **Decisões tomadas:** o autor reviu o resultado.
