@@ -462,3 +462,33 @@ Substituir as referências a locais reais por nomes táticos de emergência, ade
 - **Finalidade:** renomear os mapas e ajustar o HUD.
 - **Resultado:** sintaxe verificada em Node; alinhamento visual por confirmar no browser.
 - **Decisões tomadas:** código revisto pelo autor.
+
+## Sessão 18 — 4 de dezembro de 2026
+
+### Objetivo
+Gravar um vídeo demonstrativo de cerca de 20 segundos do jogo (Menu, Nível 1 e passagem ao Nível 2).
+
+### Atividades realizadas
+- Verificação das ferramentas da máquina: não havia ffmpeg, Playwright nem Puppeteer instalados; existiam Node.js e o Chrome.
+- Gravação de uma partida automatizada num servidor local temporário: Menu, movimento no Nível 1, chamada do drone com `F`, extinção de fogos e resgate das 3 vítimas com `E`, e início do Nível 2.
+- Montagem do ficheiro `CyberRescue_Demo.mp4` (800x600, 30 fps, 20 s) na raiz do projeto.
+- `.gitignore`: adicionado `*.mp4`. Scripts e ficheiros temporários de gravação apagados.
+
+### Problemas
+- O Playwright exigia o seu próprio ffmpeg para gravar vídeo, que não estava instalado.
+- A primeira versão com tempos fixos falhou os resgates (o fogo precisa de cerca de 4 s de `E` e um toque instantâneo em `E` perdia-se).
+
+### Soluções
+- Captura de frames pelo screencast do Chrome e junção com um ffmpeg descarregado só para a pasta temporária.
+- Navegação em malha fechada, a ler a posição do jogador na instância do jogo, sem alterar o código do jogo.
+- O tempo real (cerca de 35 s) foi acelerado ligeiramente para chegar aos 20 s.
+
+### Decisões
+- O vídeo não é versionado (`*.mp4` no `.gitignore`).
+- O código do jogo não foi modificado.
+
+### Declaração de Utilização de IA
+- **Ferramenta usada:** Claude Code (modelo Sonnet 5.5).
+- **Finalidade:** automatizar a gravação do vídeo demonstrativo e atualizar o diário.
+- **Resultado:** vídeo de 20 s gerado e verificado visualmente (Menu, 3/3 vítimas, Nível 2).
+- **Decisões tomadas:** o autor reviu o resultado.
